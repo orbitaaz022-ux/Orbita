@@ -287,6 +287,78 @@
       margin-bottom: 10px;
     }
 
+    /* BANK ORBİTA KART VİZUALLIĞI (PROFİL BÖLMƏSİ ÜÇÜN) */
+    .bank-orbita-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1d3557 52%, #0d9488 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 18px;
+      color: #ffffff;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .bank-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .bank-card-brand {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .bank-card-chip {
+      width: 38px;
+      height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .bank-card-balance-label {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .bank-card-balance {
+      font-size: 24px;
+      font-weight: 900;
+      color: #5eead4;
+      margin-top: 2px;
+      margin-bottom: 14px;
+    }
+    .bank-card-number {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .bank-card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .bank-card-bottom span {
+      display: block;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.72);
+      text-transform: uppercase;
+    }
+    .bank-card-bottom strong {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
     .section { display: none; }
     .section.active { display: block; }
 
@@ -298,15 +370,15 @@
       background: #121a33;
       border-top: 1px solid rgba(255,255,255,0.1);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 4px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 2px;
       z-index: 40;
     }
     .nav-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -545,9 +617,50 @@
         </div>
       </div>
     </div>
+
+    <!-- 5. PROFİL (BANK ORBİTA KARTI) -->
+    <div class="section" id="sec-profile">
+      <div class="bank-orbita-card">
+        <div class="bank-card-top">
+          <span class="bank-card-brand">BANK ORBİTA</span>
+          <div class="bank-card-chip"></div>
+        </div>
+        <div class="bank-card-balance-label">Aktiv WON Balansı</div>
+        <div class="bank-card-balance" id="profWonBalance">0.00 WON</div>
+        <div class="bank-card-number" id="profCardNumber">7388-0000-0000-0000</div>
+        <div class="bank-card-bottom">
+          <div>
+            <span>Kart Sahibi</span>
+            <strong id="profHolderName">-</strong>
+          </div>
+          <div style="text-align:right;">
+            <span>Orbita Balı</span>
+            <strong id="profPtsValue" style="color:#fde68a;">0 Bal</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">👤 Profil Məlumatları</h3>
+        <div class="shop-item">
+          <div>
+            <strong>İstifadəçi Adı</strong>
+            <div class="muted" id="profUserDetail">-</div>
+          </div>
+          <span class="level-badge" id="profLevelBadge">Səviyyə 1</span>
+        </div>
+        <div class="shop-item" style="margin-bottom:0;">
+          <div>
+            <strong>Gözləyən BANK Orbita Artımı</strong>
+            <div class="muted">BANK Orbita açılanda balansına əlavə olunacaq</div>
+          </div>
+          <strong style="color:#4ade80;" id="profPendingBoost">0.00 WON</strong>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- ALT MENYU -->
+  <!-- ALT MENYU (PROFİL ƏN SAĞDA) -->
   <div class="bottom-nav" id="bottomNav" style="display:none;">
     <button class="nav-btn active" type="button" onclick="switchTab('sec-feed', this)">
       <span class="ico">🎬</span><span>Videolar</span>
@@ -560,6 +673,9 @@
     </button>
     <button class="nav-btn" type="button" onclick="switchTab('sec-quests', this)">
       <span class="ico">🏆</span><span>Tapşırıq</span>
+    </button>
+    <button class="nav-btn" type="button" onclick="switchTab('sec-profile', this)">
+      <span class="ico">👤</span><span>Profil</span>
     </button>
   </div>
 </div>
@@ -838,18 +954,28 @@
     const pts = Math.floor(Number(socialState.points || 0));
     const lvl = getLevelInfo(pts);
     const watchedIds = Array.isArray(socialState.watchedVideoIds) ? socialState.watchedVideoIds : [];
+    const cardNum = formatCardNumber(currentUser);
+    const pendingBoostStr = Number(socialState.pendingBankWonBoost || 0).toFixed(2) + " WON";
 
     document.getElementById("hdrWon").textContent = wonStr + " WON";
     document.getElementById("hdrPts").textContent = pts + " Bal";
     document.getElementById("uLabel").textContent = currentUser;
-    document.getElementById("uCardLabel").textContent = formatCardNumber(currentUser);
+    document.getElementById("uCardLabel").textContent = cardNum;
     document.getElementById("uLevelBadge").textContent = `Səviyyə ${lvl.level} • ${lvl.title}`;
     document.getElementById("stWon").textContent = wonStr;
     document.getElementById("stPts").textContent = pts;
     document.getElementById("stWatched").textContent = socialState.watchedCount || 0;
     document.getElementById("xpBar").style.width = lvl.pct + "%";
     document.getElementById("xpText").textContent = `Səviyyə ${lvl.level} (${lvl.pct}/100 Bal) • Növbəti səviyyəyə: ${lvl.needed} Bal`;
-    document.getElementById("pendingBoostWon").textContent = Number(socialState.pendingBankWonBoost || 0).toFixed(2) + " WON";
+    document.getElementById("pendingBoostWon").textContent = pendingBoostStr;
+
+    document.getElementById("profWonBalance").textContent = wonStr + " WON";
+    document.getElementById("profCardNumber").textContent = cardNum;
+    document.getElementById("profHolderName").textContent = currentUser || "-";
+    document.getElementById("profPtsValue").textContent = pts + " Bal";
+    document.getElementById("profUserDetail").textContent = currentUser || "-";
+    document.getElementById("profLevelBadge").textContent = `Səviyyə ${lvl.level}`;
+    document.getElementById("profPendingBoost").textContent = pendingBoostStr;
 
     const today = new Date().toISOString().slice(0, 10);
     const dailyBtn = document.getElementById("dailySocialBtn");
