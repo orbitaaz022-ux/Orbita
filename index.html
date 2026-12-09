@@ -448,7 +448,6 @@
 
   <div class="toast" id="toastBox"></div>
 
-  <!-- GİRİŞ EKRANI -->
   <div class="container" id="authScreen">
     <div class="card">
       <h2 style="margin-top:0;">ORBİTA-ya Giriş</h2>
@@ -465,11 +464,9 @@
     </div>
   </div>
 
-  <!-- ƏSAS TƏTBİQ -->
   <div class="container" id="mainScreen" style="display:none;">
     <div class="alert-box" id="alertBox"></div>
 
-    <!-- 1. VİDEO LENTİ (YALNIZ İSTİFADƏÇİ SHORTS VİDEOLARI) -->
     <div class="section active" id="sec-feed">
       <div class="hero-banner">
         <div class="hero-top">
@@ -521,7 +518,6 @@
       <div id="videoFeedList"></div>
     </div>
 
-    <!-- 2. WON ARTIRMA / BANK ORBİTA KÖRPÜSÜ -->
     <div class="section" id="sec-boost">
       <div class="card">
         <h3 style="margin-top:0;">🚀 WON Artır və BANK Orbita-ya Göndər</h3>
@@ -559,7 +555,6 @@
       </div>
     </div>
 
-    <!-- 3. XƏRCLƏ (MAĞAZA) -->
     <div class="section" id="sec-spend">
       <div class="card">
         <h3 style="margin-top:0;">🛍️ WON Xərcləmə Mərkəzi</h3>
@@ -591,7 +586,6 @@
       </div>
     </div>
 
-    <!-- 4. LİDERLİK, TAPŞIRIQLAR & DAİMİ YADDAŞ -->
     <div class="section" id="sec-quests">
       <div class="card">
         <h3 style="margin-top:0;">🎯 Gündəlik Bal Tapşırıqları</h3>
@@ -629,7 +623,6 @@
       </div>
     </div>
 
-    <!-- 5. PROFİL (BANK ORBİTA KARTI) -->
     <div class="section" id="sec-profile">
       <div class="bank-orbita-card">
         <div class="bank-card-top">
@@ -671,7 +664,6 @@
     </div>
   </div>
 
-  <!-- ALT MENYU (PROFİL ƏN SAĞDA) -->
   <div class="bottom-nav" id="bottomNav" style="display:none;">
     <button class="nav-btn active" type="button" onclick="switchTab('sec-feed', this)">
       <span class="ico">🎬</span><span>Videolar</span>
@@ -699,6 +691,7 @@
 
   let deferredInstallPrompt = null;
   let currentUser = "";
+  let lastBankSyncTs = 0;
 
   let sharedVideos = loadSharedVideos();
   let socialState = {
@@ -879,6 +872,40 @@
     }
   }
 
+  function syncWonFromBankStorage(explicitData = null) {
+    if (!currentUser) return false;
+    let candidate = explicitData;
+    if (!candidate) {
+      const keys = ["orbita_bank_sync_" + currentUser, "orbita_bank_sync_latest"];
+      for (const k of keys) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        try {
+          const obj = JSON.parse(raw);
+          if (obj && Number.isFinite(Number(obj.wonBalance))) {
+            if (!obj.username || obj.username === currentUser) {
+              candidate = obj;
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (!candidate || !Number.isFinite(Number(candidate.wonBalance))) return false;
+    const ts = Number(candidate.updatedAt || 1);
+    if (ts && ts <= lastBankSyncTs) return false;
+
+    const bankWon = Number(Number(candidate.wonBalance).toFixed(2));
+    if (bankWon > Number(socialState.won || 0)) {
+      lastBankSyncTs = ts || Date.now();
+      socialState.won = bankWon;
+      saveSocialState();
+      return true;
+    }
+    return false;
+  }
+
   function loginSocial() {
     clearAlert();
     const u = document.getElementById("loginUser").value.trim();
@@ -890,6 +917,7 @@
     currentUser = u;
     localStorage.setItem("bank_orbita_user", u);
     loadSocialState();
+    const synced = syncWonFromBankStorage();
 
     document.getElementById("authScreen").style.display = "none";
     document.getElementById("mainScreen").style.display = "block";
@@ -897,11 +925,16 @@
     document.getElementById("topWallet").style.display = "flex";
 
     renderAll();
-    showToast(`Xoş gəldin, ${u}!`);
+    if (synced) {
+      showToast(`🏦 BANK Orbita WON balansı sinxronlaşdırıldı: ${Number(socialState.won).toFixed(2)} WON`);
+    } else {
+      showToast(`Xoş gəldin, ${u}!`);
+    }
   }
 
   function switchTab(secId, btn) {
     clearAlert();
+    syncWonFromBankStorage();
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.getElementById(secId).classList.add("active");
     document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -1415,15 +1448,31 @@
   if (bridgeChannel) {
     bridgeChannel.onmessage = (ev) => {
       const msg = ev && ev.data;
-      if (!msg || msg.type !== "ORBITA_BOOST_APPLIED") return;
-      if (msg.username && currentUser && msg.username === currentUser) {
-        socialState.pendingBankWonBoost = 0;
-        saveSocialState();
-        renderAll();
-        showToast("✅ BANK Orbita WON artımını balansına əlavə etdi!");
+      if (!msg) return;
+      if (msg.type === "ORBITA_BOOST_APPLIED") {
+        if (msg.username && currentUser && msg.username === currentUser) {
+          socialState.pendingBankWonBoost = 0;
+          saveSocialState();
+          renderAll();
+          showToast("✅ BANK Orbita WON artımını balansına əlavə etdi!");
+        }
+      } else if (msg.type === "BANK_WON_BALANCE_UPDATE" && msg.payload) {
+        if (currentUser && syncWonFromBankStorage(msg.payload)) {
+          renderAll();
+          showToast(`🏦 BANK Orbita-dan balans yeniləndi: ${Number(socialState.won).toFixed(2)} WON`);
+        }
       }
     };
   }
+
+  window.addEventListener("storage", (ev) => {
+    if (!ev || !ev.key || !currentUser) return;
+    if (ev.key.startsWith("orbita_bank_sync_")) {
+      if (syncWonFromBankStorage()) {
+        renderAll();
+      }
+    }
+  });
 </script>
 </body>
-  </html>
+                                                                                </html>
