@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>ORBİTA — Video, Bal & WON</title>
+  <link rel="manifest" id="orbitaMainManifestLink" href="/static/manifest.json" />
+  <meta name="theme-color" content="#0b132b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ORBİTA" />
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card: #1c2541;
+      --card-2: #243056;
+      --accent: #3a86ff;
+      --accent-2: #ff9f1c;
+      --green: #2ec4b6;
+      --red: #e63946;
+      --purple: #8b5cf6;
+      --text: #f8f9fa;
+      --muted: #a8b2d1;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 84px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 16px;
+      background: rgba(28, 37, 65, 0.94);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .install-top-btn {
+      background: linear-gradient(135deg, #16a34a, #2ec4b6);
+      color: #fff;
+      border: none;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-won {
+      background: rgba(46, 196, 182, 0.16);
+      border: 1px solid rgba(46, 196, 182, 0.45);
+      color: #5eead4;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill-pts {
+      background: rgba(255, 159, 28, 0.16);
+      border: 1px solid rgba(255, 159, 28, 0.45);
+      color: #fcd34d;
+      padding: 5px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .container { padding: 14px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, #1e293b, #312e81 60%, #1d4ed8);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.16);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .level-badge {
+      background: rgba(255, 159, 28, 0.22);
+      border: 1px solid rgba(255, 159, 28, 0.5);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: rgba(11, 19, 43, 0.48);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box span { display: block; font-size: 11px; color: var(--muted); }
+    .stat-box strong { display: block; font-size: 15px; margin-top: 3px; }
+    .xp-bar-wrap {
+      height: 8px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), var(--green));
+      transition: width 0.25s ease;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #0f172a;
+      color: #fff;
+      font-size: 14.5px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-green { background: #16a34a; }
+    .btn-orange { background: #ea580c; }
+    .btn-purple { background: #7c3aed; }
+    .btn-sm {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .video-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .video-stage {
+      border-radius: 14px;
+      padding: 18px 16px;
+      background: linear-gradient(145deg, #172554, #0f172a 75%);
+      border: 1px solid rgba(58, 134, 255, 0.35);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .video-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(58, 134, 255, 0.22);
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .video-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+    .video-creator {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .progress-track {
+      height: 8px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s linear;
+    }
+    .video-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .action-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .comments-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12.5px;
+    }
+    .comment-line {
+      background: var(--card-2);
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: #121a33;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+    }
+    .nav-btn.active { color: var(--accent-2); }
+    .nav-btn span.ico { font-size: 17px; }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      border: 1px solid var(--green);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+      max-width: 92%;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { display: block; }
+    .alert-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #991b1b;
+      border: 1px solid #fca5a5;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .alert-box.show { display: block; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-badge">ORBİTA</span>
+    </div>
+    <div class="top-right">
+      <button class="install-top-btn" id="installOrbitaBtn" type="button" onclick="installOrbitaApp()">📲 Tətbiqi endir</button>
+      <div class="top-wallet" id="topWallet" style="display:none;">
+        <span class="pill-won" id="hdrWon">0.00 WON</span>
+        <span class="pill-pts" id="hdrPts">0 Bal</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- GİRİŞ EKRANI -->
+  <div class="container" id="authScreen">
+    <div class="card">
+      <h2 style="margin-top:0;">ORBİTA-ya Giriş</h2>
+      <p class="muted">
+        Videolara baxaraq <strong>Bal</strong> topla, balı <strong>WON</strong>-a çevir və xərcləyərək <strong>BANK Orbita</strong> açılanda WON balansını artır. Bütün videolar və işlər daimi yaddaşda qalır.
+      </p>
+      <label for="loginUser">İstifadəçi Adı</label>
+      <input id="loginUser" type="text" placeholder="elvin_orbita" autocomplete="username" />
+
+      <label for="loginPin">PIN / Şifrə</label>
+      <input id="loginPin" type="password" placeholder="1234" autocomplete="current-password" />
+
+      <button class="btn" type="button" onclick="loginSocial()">Daxil ol və Başla</button>
+    </div>
+  </div>
+
+  <!-- ƏSAS TƏTBİQ -->
+  <div class="container" id="mainScreen" style="display:none;">
+    <div class="alert-box" id="alertBox"></div>
+
+    <!-- 1. VİDEO LENTİ -->
+    <div class="section active" id="sec-feed">
+      <div class="hero-banner">
+        <div class="hero-top">
+          <div>
+            <div class="muted" style="color:#e2e8f0;">Xoş gəldin, <strong id="uLabel">-</strong></div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">Kart: <span id="uCardLabel">-</span></div>
+          </div>
+          <span class="level-badge" id="uLevelBadge">Səviyyə 1 • Yeni İzləyici</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span>WON Balansı</span>
+            <strong id="stWon" style="color:#5eead4;">0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span>Orbita Balı</span>
+            <strong id="stPts" style="color:#fcd34d;">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Baxılan Video</span>
+            <strong id="stWatched">0</strong>
+          </div>
+        </div>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-fill" id="xpBar"></div>
+        </div>
+        <div class="muted" id="xpText" style="margin-top:6px; font-size:11.5px; color:#e2e8f0;">
+          Növbəti səviyyəyə: 100 Bal
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:15px;">➕ Yeni Video Paylaş (+25 Bal • Daimi Yaddaş)</h3>
+        <input id="newVidTitle" type="text" placeholder="Video başlığı (məs: Drift və WON şousu)" />
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <select id="newVidCat">
+            <option value="Oyun & Drift">Oyun & Drift</option>
+            <option value="Yarış & Tələ">Yarış & Tələ</option>
+            <option value="Komediya">Komediya</option>
+            <option value="Texnologiya">Texnologiya</option>
+          </select>
+          <button class="btn btn-purple" type="button" onclick="publishVideo()">Paylaş (+25 Bal)</button>
+        </div>
+      </div>
+
+      <div id="videoFeedList"></div>
+    </div>
+
+    <!-- 2. WON ARTIRMA / BANK ORBİTA KÖRPÜSÜ -->
+    <div class="section" id="sec-boost">
+      <div class="card">
+        <h3 style="margin-top:0;">🚀 WON Artır və BANK Orbita-ya Göndər</h3>
+        <p class="muted">
+          Burada topladığın <strong>Orbita Balı</strong>-nı <strong>WON</strong>-a çevirə və <strong>BANK Orbita</strong> açılanda WON balansını birbaşa artıra bilərsən.
+        </p>
+
+        <label for="convertPtsInput">Balı WON-a Çevir (100 Bal = 25 WON)</label>
+        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:start;">
+          <input id="convertPtsInput" type="number" min="100" step="100" value="100" />
+          <button class="btn btn-orange" type="button" style="width:auto;" onclick="convertPointsToWon()">Çevir</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🏦 BANK Orbita Açılışında WON Artır</h3>
+        <p class="muted">
+          Aktiv WON balansından nə qədər əlavə artım paketlənsin? <strong>BANK Orbita</strong> açılanda bu məbləğ avtomatik balansına əlavə olunur.
+        </p>
+
+        <div style="background:var(--card-2); padding:12px; border-radius:14px; margin-bottom:12px;">
+          <div class="muted">Gözləyən WON Artımı (BANK Orbita açılanda tətbiq olunacaq):</div>
+          <div style="font-size:22px; font-weight:900; color:#4ade80; margin-top:4px;" id="pendingBoostWon">0.00 WON</div>
+        </div>
+
+        <label for="boostAddInput">Artırılacaq Əlavə WON Miqdarı</label>
+        <input id="boostAddInput" type="number" min="10" step="10" value="100" />
+
+        <button class="btn btn-green" type="button" onclick="queueWonBoostForBank()">
+          ⚡ WON Artımını Hazırla
+        </button>
+        <button class="btn btn-ghost" type="button" style="margin-top:8px;" onclick="openBankOrbitaWithBoost()">
+          🏦 BANK Orbita-nı Aç və WON-u Artır
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. XƏRCLƏ (MAĞAZA) -->
+    <div class="section" id="sec-spend">
+      <div class="card">
+        <h3 style="margin-top:0;">🛍️ WON Xərcləmə Mərkəzi</h3>
+        <p class="muted">WON xərclədikcə həm səviyyən artır, həm də <strong>BANK Orbita</strong> üçün bonus WON artımı açılır.</p>
+
+        <div class="shop-item">
+          <div>
+            <strong>🚀 WON Turbo Paket (+150 WON Artım)</strong>
+            <div class="muted">BANK Orbita açılanda +150 WON əlavə edir</div>
+          </div>
+          <button class="btn btn-green btn-sm" type="button" onclick="buyShopPerk('turbo150', 100, 150, 40)">100 WON</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <strong>🎯 Video Viral Boost (+60 Bal)</strong>
+            <div class="muted">İzləmə və bəyənmə balını dərhal artırır</div>
+          </div>
+          <button class="btn btn-purple btn-sm" type="button" onclick="buyShopPerk('boost60', 50, 0, 60)">50 WON</button>
+        </div>
+
+        <div class="shop-item">
+          <div>
+            <strong>👑 VIP Sosial Nişan (+350 WON Artım)</strong>
+            <div class="muted">BANK Orbita açılanda +350 WON və +120 Bal verir</div>
+          </div>
+          <button class="btn btn-orange btn-sm" type="button" onclick="buyShopPerk('vip350', 220, 350, 120)">220 WON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. LİDERLİK, TAPŞIRIQLAR & DAİMİ YADDAŞ -->
+    <div class="section" id="sec-quests">
+      <div class="card">
+        <h3 style="margin-top:0;">🎯 Gündəlik Bal Tapşırıqları</h3>
+        <div class="shop-item">
+          <div>
+            <strong>Gündəlik Sosial Giriş Bonusu</strong>
+            <div class="muted">Gündə 1 dəfə +50 Bal və +20 WON</div>
+          </div>
+          <button class="btn btn-green btn-sm" type="button" id="dailySocialBtn" onclick="claimDailySocial()">Al</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <strong>3 Videonu Tam İzlə</strong>
+            <div class="muted" id="questWatchProgress">İrəliləyiş: 0 / 3 video</div>
+          </div>
+          <button class="btn btn-sm" type="button" id="claimWatchQuestBtn" disabled onclick="claimWatchQuest()">+75 Bal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">🏆 Sosial Reytinq</h3>
+        <div id="leaderboardBox"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">💾 Daimi Yaddaş Ehtiyatı</h3>
+        <p class="muted">Bütün videolar, bal, WON və işlər brauzerdə avtomatik qorunur. İstəsən nüsxəsini fayl kimi saxlaya və ya geri yükləyə bilərsən.</p>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <button class="btn btn-ghost btn-sm" style="width:100%;" type="button" onclick="exportOrbitaBackup()">⬇️ Yaddaşı Saxla</button>
+          <label class="btn btn-ghost btn-sm" style="width:100%; margin:0; text-align:center; cursor:pointer;">
+            ⬆️ Yaddaşı Yüklə
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importOrbitaBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALT MENYU -->
+  <div class="bottom-nav" id="bottomNav" style="display:none;">
+    <button class="nav-btn active" type="button" onclick="switchTab('sec-feed', this)">
+      <span class="ico">🎬</span><span>Videolar</span>
+    </button>
+    <button class="nav-btn" type="button" onclick="switchTab('sec-boost', this)">
+      <span class="ico">🚀</span><span>WON Artır</span>
+    </button>
+    <button class="nav-btn" type="button" onclick="switchTab('sec-spend', this)">
+      <span class="ico">🛍️</span><span>Xərclə</span>
+    </button>
+    <button class="nav-btn" type="button" onclick="switchTab('sec-quests', this)">
+      <span class="ico">🏆</span><span>Tapşırıq</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  const BRIDGE_CHANNEL_NAME = "orbita_won_bridge_v1";
+  const SHARED_VIDEOS_KEY = "orbita_shared_videos_v1";
+  const bridgeChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(BRIDGE_CHANNEL_NAME) : null;
+
+  let deferredInstallPrompt = null;
+  let currentUser = "";
+
+  const DEFAULT_VIDEOS = [
+    {
+      id: "v1",
+      title: "ORBİTA Super Drift — 1000 WON Challenge",
+      creator: "@orbita_tv",
+      category: "Oyun & Drift",
+      durationSec: 5,
+      rewardPts: 30,
+      likes: 42,
+      likedBy: [],
+      comments: ["Super gediş idi!", "Balı yığıb WON-a çevirdim 🔥"]
+    },
+    {
+      id: "v2",
+      title: "Gizli Tələdən Qaçış və Sürət Rejimi",
+      creator: "@elvin_orbita",
+      category: "Yarış & Tələ",
+      durationSec: 5,
+      rewardPts: 35,
+      likes: 29,
+      likedBy: [],
+      comments: ["Ən çətin mərhələ budur"]
+    },
+    {
+      id: "v3",
+      title: "BANK Orbita-da WON Balansını Necə Artırmalı?",
+      creator: "@orbita_guide",
+      category: "Texnologiya",
+      durationSec: 5,
+      rewardPts: 40,
+      likes: 61,
+      likedBy: [],
+      comments: ["Çox rahat sistemdir"]
+    }
+  ];
+
+  let sharedVideos = loadSharedVideos();
+  let socialState = {
+    won: 250,
+    points: 120,
+    watchedCount: 0,
+    watchedVideoIds: [],
+    watchQuestClaimed: false,
+    dailyClaimDate: "",
+    pendingBankWonBoost: 0
+  };
+
+  const watchTimers = {};
+
+  function loadSharedVideos() {
+    try {
+      const raw = localStorage.getItem(SHARED_VIDEOS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    const initial = DEFAULT_VIDEOS.map(v => ({ ...v, likedBy: [...v.likedBy], comments: [...v.comments] }));
+    saveSharedVideos(initial);
+    return initial;
+  }
+
+  function saveSharedVideos(list = sharedVideos) {
+    try {
+      localStorage.setItem(SHARED_VIDEOS_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  (function setupOrbitaManifest() {
+    const linkEl = document.getElementById("orbitaMainManifestLink");
+    if (!linkEl) return;
+    const manifestObj = {
+      name: "ORBİTA",
+      short_name: "ORBİTA",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#0b132b",
+      theme_color: "#0b132b",
+      icons: [
+        {
+          src: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="40" fill="#1d3557"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#ff9f1c" font-family="sans-serif" font-size="64" font-weight="900">OR</text></svg>'),
+          sizes: "192x192",
+          type: "image/svg+xml"
+        }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    linkEl.href = URL.createObjectURL(blob);
+  })();
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    showToast("✅ ORBİTA tətbiqi quraşdırıldı!");
+  });
+
+  function downloadOrbitaShortcutFile() {
+    const targetUrl = window.location.href.split("#")[0];
+    const launcherHtml = `<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBİTA</title>
+  <meta name="theme-color" content="#0b132b" />
+  <style>
+    body{margin:0;background:#0b132b;color:#f8f9fa;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center;}
+    .box{background:#1c2541;border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:24px;max-width:360px;width:100%;}
+    .badge{display:inline-block;background:linear-gradient(135deg,#3a86ff,#ff9f1c);color:#fff;font-weight:800;padding:6px 14px;border-radius:12px;margin-bottom:14px;}
+    a.btn{display:block;margin-top:16px;background:#16a34a;color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:12px;}
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="badge">ORBİTA</div>
+    <h2 style="margin:0 0 8px;">ORBİTA Açılır...</h2>
+    <p style="margin:0;color:#a8b2d1;font-size:14px;">ORBİTA tətbiqinə yönləndirilirsiniz.</p>
+    <a class="btn" href="${targetUrl}">ORBİTA-nı Aç</a>
+  </div>
+  <script>window.location.replace(${JSON.stringify(targetUrl)});<\/script>
+</body>
+</html>`;
+    const blob = new Blob([launcherHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ORBITA-App.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function installOrbitaApp() {
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        showToast("✅ ORBİTA tətbiqi quraşdırıldı!");
+      } else {
+        downloadOrbitaShortcutFile();
+        showToast("✅ ORBITA-App.html endirildi!");
+      }
+    } else {
+      downloadOrbitaShortcutFile();
+      showToast("✅ ORBITA-App.html endirildi!");
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastBox");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function showAlert(msg) {
+    const el = document.getElementById("alertBox");
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+
+  function clearAlert() {
+    const el = document.getElementById("alertBox");
+    el.textContent = "";
+    el.classList.remove("show");
+  }
+
+  function formatCardNumber(name) {
+    let h1 = 0, h2 = 0, h3 = 0;
+    for (let i = 0; i < name.length; i++) {
+      const c = name.charCodeAt(i);
+      h1 = (h1 * 31 + c) % 9000;
+      h2 = (h2 * 37 + c * 3) % 9000;
+      h3 = (h3 * 41 + c * 7) % 9000;
+    }
+    return `7388-${String(1000 + h1).slice(-4)}-${String(1000 + h2).slice(-4)}-${String(1000 + h3).slice(-4)}`;
+  }
+
+  function storageKey() {
+    return "orbita_social_state_" + (currentUser || "guest");
+  }
+
+  function saveSocialState() {
+    if (!currentUser) return;
+    const toSave = { ...socialState };
+    delete toSave.videos;
+    localStorage.setItem(storageKey(), JSON.stringify(toSave));
+    saveSharedVideos(sharedVideos);
+  }
+
+  function loadSocialState() {
+    sharedVideos = loadSharedVideos();
+    const raw = localStorage.getItem(storageKey());
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        socialState = {
+          ...socialState,
+          ...parsed,
+          watchedVideoIds: Array.isArray(parsed.watchedVideoIds) ? parsed.watchedVideoIds : []
+        };
+        if (Array.isArray(parsed.videos) && parsed.videos.length > 0) {
+          const mergedMap = new Map(sharedVideos.map(v => [v.id, v]));
+          parsed.videos.forEach(v => {
+            if (!mergedMap.has(v.id)) mergedMap.set(v.id, v);
+          });
+          sharedVideos = Array.from(mergedMap.values());
+          saveSharedVideos(sharedVideos);
+        }
+      } catch (e) {}
+    }
+  }
+
+  function loginSocial() {
+    clearAlert();
+    const u = document.getElementById("loginUser").value.trim();
+    const p = document.getElementById("loginPin").value.trim();
+    if (!u || !p) {
+      showToast("İstifadəçi adı və PIN daxil edin!");
+      return;
+    }
+    currentUser = u;
+    localStorage.setItem("bank_orbita_user", u);
+    loadSocialState();
+
+    document.getElementById("authScreen").style.display = "none";
+    document.getElementById("mainScreen").style.display = "block";
+    document.getElementById("bottomNav").style.display = "grid";
+    document.getElementById("topWallet").style.display = "flex";
+
+    renderAll();
+    showToast(`Xoş gəldin, ${u}!`);
+  }
+
+  function switchTab(secId, btn) {
+    clearAlert();
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.getElementById(secId).classList.add("active");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderAll();
+  }
+
+  function getLevelInfo(pts) {
+    const level = Math.max(1, Math.floor(pts / 100) + 1);
+    const inLevel = pts % 100;
+    const names = ["Yeni İzləyici", "Aktiv Kəşfiyyatçı", "Video Ustası", "WON Ovçusu", "ORBİTA Lideri"];
+    const title = names[Math.min(names.length - 1, level - 1)];
+    return { level, title, pct: inLevel, needed: 100 - inLevel };
+  }
+
+  function renderAll() {
+    const wonStr = Number(socialState.won || 0).toFixed(2);
+    const pts = Math.floor(Number(socialState.points || 0));
+    const lvl = getLevelInfo(pts);
+    const watchedIds = Array.isArray(socialState.watchedVideoIds) ? socialState.watchedVideoIds : [];
+
+    document.getElementById("hdrWon").textContent = wonStr + " WON";
+    document.getElementById("hdrPts").textContent = pts + " Bal";
+    document.getElementById("uLabel").textContent = currentUser;
+    document.getElementById("uCardLabel").textContent = formatCardNumber(currentUser);
+    document.getElementById("uLevelBadge").textContent = `Səviyyə ${lvl.level} • ${lvl.title}`;
+    document.getElementById("stWon").textContent = wonStr;
+    document.getElementById("stPts").textContent = pts;
+    document.getElementById("stWatched").textContent = socialState.watchedCount || 0;
+    document.getElementById("xpBar").style.width = lvl.pct + "%";
+    document.getElementById("xpText").textContent = `Səviyyə ${lvl.level} (${lvl.pct}/100 Bal) • Növbəti səviyyəyə: ${lvl.needed} Bal`;
+    document.getElementById("pendingBoostWon").textContent = Number(socialState.pendingBankWonBoost || 0).toFixed(2) + " WON";
+
+    const today = new Date().toISOString().slice(0, 10);
+    const dailyBtn = document.getElementById("dailySocialBtn");
+    if (dailyBtn) {
+      dailyBtn.disabled = socialState.dailyClaimDate === today;
+      dailyBtn.textContent = socialState.dailyClaimDate === today ? "Alınıb" : "Al";
+    }
+
+    const watchedLen = watchedIds.length;
+    const qProg = document.getElementById("questWatchProgress");
+    const qBtn = document.getElementById("claimWatchQuestBtn");
+    if (qProg) qProg.textContent = `İrəliləyiş: ${Math.min(3, watchedLen)} / 3 video`;
+    if (qBtn) {
+      qBtn.disabled = watchedLen < 3 || !!socialState.watchQuestClaimed;
+      qBtn.textContent = socialState.watchQuestClaimed ? "Tamamlandı" : "+75 Bal";
+    }
+
+    renderVideos();
+    renderLeaderboard(pts);
+    saveSocialState();
+  }
+
+  function renderVideos() {
+    const list = document.getElementById("videoFeedList");
+    if (!list) return;
+    const watchedIds = Array.isArray(socialState.watchedVideoIds) ? socialState.watchedVideoIds : [];
+
+    list.innerHTML = sharedVideos.map(v => {
+      const isWatched = watchedIds.includes(v.id);
+      const likedBy = Array.isArray(v.likedBy) ? v.likedBy : [];
+      const isLiked = likedBy.includes(currentUser);
+      const commentsHtml = (v.comments || []).slice(-3).map(c =>
+        `<div class="comment-line">${escapeHtml(c)}</div>`
+      ).join("");
+
+      return `
+        <div class="video-card" id="vcard-${v.id}">
+          <div class="video-stage">
+            <span class="video-tag">${escapeHtml(v.category)} • +${v.rewardPts} Bal</span>
+            <h4 class="video-title">${escapeHtml(v.title)}</h4>
+            <div class="video-creator">${escapeHtml(v.creator)} • ${v.durationSec} san. izləmə</div>
+            <div class="progress-track">
+              <div class="progress-bar" id="vprog-${v.id}" style="width:${isWatched ? "100%" : "0%"}"></div>
+            </div>
+            <div class="video-actions">
+              <button class="btn btn-green btn-sm" type="button" onclick="startWatchVideo('${v.id}')">
+                ${isWatched ? "✅ Yenidən İzlə" : "▶ Videoya Bax"}
+              </button>
+              <span class="muted" id="vstatus-${v.id}" style="color:#e2e8f0; font-weight:700;">
+                ${isWatched ? "Bal qazanıldı" : "İzləmə gözlənilir"}
+              </span>
+            </div>
+          </div>
+
+          <div class="action-group">
+            <button class="btn btn-ghost btn-sm" type="button" onclick="toggleLike('${v.id}')">
+              ${isLiked ? "❤️" : "🤍"} <span id="vlikes-${v.id}">${v.likes}</span>
+            </button>
+            <button class="btn btn-orange btn-sm" type="button" onclick="giftWonToVideo('${v.id}', 15)">
+              🎁 15 WON Hədiyyə Et (+15 Bal)
+            </button>
+          </div>
+
+          <div class="comments-box">
+            <div id="vcomments-${v.id}">${commentsHtml}</div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <input id="cinput-${v.id}" type="text" placeholder="Şərh yaz (+5 Bal)..." style="margin-bottom:0; padding:8px 10px; font-size:13px;" />
+              <button class="btn btn-sm" type="button" onclick="addComment('${v.id}')">Göndər</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function startWatchVideo(vidId) {
+    const vid = sharedVideos.find(x => x.id === vidId);
+    if (!vid) return;
+    if (watchTimers[vidId]) clearInterval(watchTimers[vidId]);
+
+    const bar = document.getElementById("vprog-" + vidId);
+    const status = document.getElementById("vstatus-" + vidId);
+    let elapsed = 0;
+    const totalMs = vid.durationSec * 1000;
+    const tickMs = 100;
+
+    if (status) status.textContent = "İzlənilir...";
+
+    watchTimers[vidId] = setInterval(() => {
+      elapsed += tickMs;
+      const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+      if (bar) bar.style.width = pct + "%";
+
+      if (elapsed >= totalMs) {
+        clearInterval(watchTimers[vidId]);
+        delete watchTimers[vidId];
+
+        if (!Array.isArray(socialState.watchedVideoIds)) {
+          socialState.watchedVideoIds = [];
+        }
+        const firstTime = !socialState.watchedVideoIds.includes(vid.id);
+        if (firstTime) {
+          socialState.watchedVideoIds.push(vid.id);
+        }
+        socialState.watchedCount = (socialState.watchedCount || 0) + 1;
+
+        const earned = firstTime ? vid.rewardPts : Math.max(5, Math.floor(vid.rewardPts / 3));
+        socialState.points = Number(socialState.points || 0) + earned;
+
+        showToast(`🎬 Video bitdi! +${earned} Bal qazandınız!`);
+        renderAll();
+      }
+    }, tickMs);
+  }
+
+  function toggleLike(vidId) {
+    const vid = sharedVideos.find(x => x.id === vidId);
+    if (!vid || !currentUser) return;
+    vid.likedBy = Array.isArray(vid.likedBy) ? vid.likedBy : [];
+    const idx = vid.likedBy.indexOf(currentUser);
+    if (idx >= 0) {
+      vid.likedBy.splice(idx, 1);
+      vid.likes = Math.max(0, Number(vid.likes || 0) - 1);
+    } else {
+      vid.likedBy.push(currentUser);
+      vid.likes = Number(vid.likes || 0) + 1;
+      socialState.points = Number(socialState.points || 0) + 3;
+    }
+    renderAll();
+  }
+
+  function giftWonToVideo(vidId, wonCost) {
+    clearAlert();
+    const cost = Number(wonCost);
+    if (Number(socialState.won) < cost) {
+      showAlert(`Hədiyyə göndərmək üçün ${cost} WON lazımdır! Balı WON-a çevirə və ya artıra bilərsən.`);
+      return;
+    }
+    socialState.won = Number((Number(socialState.won) - cost).toFixed(2));
+    socialState.points = Number(socialState.points || 0) + 15;
+    socialState.pendingBankWonBoost = Number((Number(socialState.pendingBankWonBoost || 0) + 25).toFixed(2));
+    pushBoostPayloadToBridge();
+    showToast(`🎁 ${cost} WON xərcləndi! +15 Bal və BANK Orbita üçün +25 WON artım açıldı!`);
+    renderAll();
+  }
+
+  function addComment(vidId) {
+    const input = document.getElementById("cinput-" + vidId);
+    const vid = sharedVideos.find(x => x.id === vidId);
+    if (!input || !vid) return;
+    const text = input.value.trim();
+    if (!text) return;
+
+    vid.comments = vid.comments || [];
+    vid.comments.push(`${currentUser}: ${text}`);
+    socialState.points = Number(socialState.points || 0) + 5;
+    input.value = "";
+    showToast("💬 Şərh əlavə olundu! +5 Bal");
+    renderAll();
+  }
+
+  function publishVideo() {
+    clearAlert();
+    const titleEl = document.getElementById("newVidTitle");
+    const catEl = document.getElementById("newVidCat");
+    const title = titleEl.value.trim();
+    if (!title) {
+      showAlert("Video başlığı daxil edin!");
+      return;
+    }
+    sharedVideos.unshift({
+      id: "v_" + Date.now(),
+      title,
+      creator: "@" + currentUser,
+      category: catEl.value,
+      durationSec: 4,
+      rewardPts: 25,
+      likes: 1,
+      likedBy: [currentUser],
+      comments: []
+    });
+    socialState.points = Number(socialState.points || 0) + 25;
+    titleEl.value = "";
+    showToast("✅ Yeni video paylaşıldı və daimi yaddaşa yazıldı! +25 Bal!");
+    renderAll();
+  }
+
+  function convertPointsToWon() {
+    clearAlert();
+    const ptsInput = parseInt(document.getElementById("convertPtsInput").value, 10) || 0;
+    if (ptsInput < 100 || ptsInput % 100 !== 0) {
+      showAlert("Minimum 100 Bal və 100-ün qatları daxil edin (100 Bal = 25 WON)!");
+      return;
+    }
+    if (Number(socialState.points) < ptsInput) {
+      showAlert("Kifayət qədər Orbita Balınız yoxdur!");
+      return;
+    }
+    const gainedWon = Number(((ptsInput / 100) * 25).toFixed(2));
+    socialState.points = Number(socialState.points) - ptsInput;
+    socialState.won = Number((Number(socialState.won) + gainedWon).toFixed(2));
+    showToast(`🔄 ${ptsInput} Bal → +${gainedWon.toFixed(2)} WON çevrildi!`);
+    renderAll();
+  }
+
+  function queueWonBoostForBank() {
+    clearAlert();
+    const addAmt = Number(parseFloat(document.getElementById("boostAddInput").value).toFixed(2));
+    if (!Number.isFinite(addAmt) || addAmt <= 0) {
+      showAlert("Düzgün əlavə WON miqdarı daxil edin!");
+      return;
+    }
+    if (Number(socialState.won) < addAmt) {
+      showAlert("Sosial WON balansınızda kifayət qədər WON yoxdur!");
+      return;
+    }
+
+    socialState.won = Number((Number(socialState.won) - addAmt).toFixed(2));
+    socialState.pendingBankWonBoost = Number((Number(socialState.pendingBankWonBoost || 0) + addAmt).toFixed(2));
+    pushBoostPayloadToBridge();
+    showToast(`⚡ +${addAmt.toFixed(2)} WON artım hazırlandı! BANK Orbita açılanda tətbiq olunacaq.`);
+    renderAll();
+  }
+
+  function pushBoostPayloadToBridge() {
+    const boostAmt = Number(socialState.pendingBankWonBoost || 0);
+    if (boostAmt <= 0) return;
+
+    const payload = {
+      username: currentUser,
+      boostWon: boostAmt,
+      updatedAt: Date.now()
+    };
+    localStorage.setItem("orbita_pending_bank_boost_" + currentUser, JSON.stringify(payload));
+    localStorage.setItem("orbita_pending_bank_boost_latest", JSON.stringify(payload));
+
+    if (bridgeChannel) {
+      bridgeChannel.postMessage({ type: "ORBITA_WON_BOOST", payload });
+    }
+  }
+
+  function openBankOrbitaWithBoost() {
+    pushBoostPayloadToBridge();
+    const boostAmt = Number(socialState.pendingBankWonBoost || 0);
+    if (boostAmt > 0) {
+      showToast(`🏦 BANK Orbita üçün +${boostAmt.toFixed(2)} WON artım göndərildi!`);
+    } else {
+      showToast("🏦 BANK Orbita körpüsü hazırlandı!");
+    }
+    renderAll();
+  }
+
+  function buyShopPerk(code, wonCost, bankBoostWon, bonusPts) {
+    clearAlert();
+    const cost = Number(wonCost);
+    if (Number(socialState.won) < cost) {
+      showAlert(`Bu paket üçün ${cost} WON lazımdır!`);
+      return;
+    }
+
+    socialState.won = Number((Number(socialState.won) - cost).toFixed(2));
+    if (bonusPts > 0) {
+      socialState.points = Number(socialState.points || 0) + bonusPts;
+    }
+    if (bankBoostWon > 0) {
+      socialState.pendingBankWonBoost = Number((Number(socialState.pendingBankWonBoost || 0) + bankBoostWon).toFixed(2));
+      pushBoostPayloadToBridge();
+    }
+
+    showToast(`🛍️ Paket alındı! +${bonusPts} Bal${bankBoostWon > 0 ? ` və BANK Orbita üçün +${bankBoostWon} WON artım` : ""}!`);
+    renderAll();
+  }
+
+  function claimDailySocial() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (socialState.dailyClaimDate === today) return;
+    socialState.dailyClaimDate = today;
+    socialState.points = Number(socialState.points || 0) + 50;
+    socialState.won = Number((Number(socialState.won || 0) + 20).toFixed(2));
+    showToast("🎁 Gündəlik bonus alındı: +50 Bal və +20 WON!");
+    renderAll();
+  }
+
+  function claimWatchQuest() {
+    const watchedLen = Array.isArray(socialState.watchedVideoIds) ? socialState.watchedVideoIds.length : 0;
+    if (watchedLen < 3 || socialState.watchQuestClaimed) return;
+    socialState.watchQuestClaimed = true;
+    socialState.points = Number(socialState.points || 0) + 75;
+    showToast("🏆 Tapşırıq tamamlandı! +75 Bal qazandınız!");
+    renderAll();
+  }
+
+  function renderLeaderboard(myPts) {
+    const box = document.getElementById("leaderboardBox");
+    if (!box) return;
+    const rows = [
+      { name: "orbita_pro", pts: 640 },
+      { name: "drift_king", pts: 420 },
+      { name: currentUser || "sən", pts: myPts }
+    ].sort((a, b) => b.pts - a.pts);
+
+    box.innerHTML = rows.map((r, i) => `
+      <div class="shop-item" style="margin-bottom:8px;">
+        <div><strong>#${i + 1} ${escapeHtml(r.name)}</strong></div>
+        <strong style="color:#fcd34d;">${r.pts} Bal</strong>
+      </div>
+    `).join("");
+  }
+
+  function exportOrbitaBackup() {
+    saveSocialState();
+    const dump = {
+      user: currentUser,
+      socialState,
+      sharedVideos,
+      exportedAt: new Date().toISOString()
+    };
+    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `orbita-yaddas-${currentUser || "backup"}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast("💾 Daimi yaddaş nüsxəsi endirildi!");
+  }
+
+  function importOrbitaBackup(ev) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        if (Array.isArray(parsed.sharedVideos) && parsed.sharedVideos.length > 0) {
+          sharedVideos = parsed.sharedVideos;
+          saveSharedVideos(sharedVideos);
+        }
+        if (parsed.socialState && typeof parsed.socialState === "object") {
+          socialState = { ...socialState, ...parsed.socialState };
+        }
+        saveSocialState();
+        renderAll();
+        showToast("✅ Yaddaş uğurla bərpa olundu!");
+      } catch (e) {
+        showAlert("Fayl oxuna bilmədi!");
+      }
+      ev.target.value = "";
+    };
+    reader.readAsText(file);
+  }
+
+  if (bridgeChannel) {
+    bridgeChannel.onmessage = (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || msg.type !== "ORBITA_BOOST_APPLIED") return;
+      if (msg.username && currentUser && msg.username === currentUser) {
+        socialState.pendingBankWonBoost = 0;
+        saveSocialState();
+        renderAll();
+        showToast("✅ BANK Orbita WON artımını balansına əlavə etdi!");
+      }
+    };
+  }
+</script>
+</body>
+  </html>
