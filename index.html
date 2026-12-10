@@ -179,10 +179,6 @@
       font-size: 14px;
       margin-bottom: 12px;
     }
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
     .toggle-row {
       display: flex;
       align-items: center;
@@ -230,29 +226,6 @@
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.14);
     }
-    .filter-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-    }
-    .filter-pill {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .filter-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
 
     .video-card {
       background: var(--card);
@@ -296,17 +269,6 @@
       font-size: 12px;
       color: var(--muted);
       margin-bottom: 10px;
-    }
-    .video-caption {
-      background: rgba(11, 19, 43, 0.55);
-      border-left: 3px solid var(--accent-2);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #e2e8f0;
-      margin-bottom: 10px;
-      white-space: pre-line;
     }
     .lock-badge {
       display: inline-block;
@@ -547,7 +509,7 @@
   <div class="container" id="mainScreen" style="display:none;">
     <div class="alert-box" id="alertBox"></div>
 
-    <!-- VİDEOLAR BÖLMƏSİ (Yükləmə paneli buradan silindi) -->
+    <!-- VİDEOLAR BÖLMƏSİ -->
     <div class="section active" id="sec-feed">
       <div class="hero-banner">
         <div class="hero-top">
@@ -580,26 +542,18 @@
       </div>
 
       <div class="card" style="padding:12px; margin-bottom:10px;">
-        <input id="feedSearchInput" type="text" placeholder="🔍 Video başlığı və ya mətni üzrə axtar..." oninput="renderVideos()" style="margin-bottom:8px; padding:9px 11px; font-size:13px;" />
-        <div class="filter-pills" id="categoryFilterPills">
-          <button class="filter-pill active" type="button" data-cat="Hamısı" onclick="selectCategoryFilter('Hamısı', this)">Hamısı</button>
-          <button class="filter-pill" type="button" data-cat="Shorts" onclick="selectCategoryFilter('Shorts', this)">Shorts</button>
-          <button class="filter-pill" type="button" data-cat="Oyun & Drift" onclick="selectCategoryFilter('Oyun & Drift', this)">Oyun & Drift</button>
-          <button class="filter-pill" type="button" data-cat="Yarış & Tələ" onclick="selectCategoryFilter('Yarış & Tələ', this)">Yarış & Tələ</button>
-          <button class="filter-pill" type="button" data-cat="Komediya" onclick="selectCategoryFilter('Komediya', this)">Komediya</button>
-          <button class="filter-pill" type="button" data-cat="Texnologiya" onclick="selectCategoryFilter('Texnologiya', this)">Texnologiya</button>
-        </div>
+        <input id="feedSearchInput" type="text" placeholder="🔍 Video başlığı üzrə axtar..." oninput="renderVideos()" style="margin-bottom:0; padding:9px 11px; font-size:13px;" />
       </div>
 
       <div id="videoFeedList"></div>
     </div>
 
-    <!-- YENİ YÜKLƏ PANELİ -->
+    <!-- YENİ YÜKLƏ PANELİ (Kateqoriya və video altına mətn sahələri silindi) -->
     <div class="section" id="sec-upload">
       <div class="card">
         <h3 style="margin:0 0 8px; font-size:17px;">📤 Video Yükləmə Paneli (10 WON • +25 Bal)</h3>
         <p class="muted" style="margin-top:0;">
-          Yüklənən videolar avtomatik <strong>Videolar</strong> bölməsinə düşür. Videonun altına mətn yaza və istəsən yorum/endir funksiyalarını bloklaya bilərsən.
+          Yüklənən videolar avtomatik <strong>Videolar</strong> bölməsinə düşür. İstəsən yorum və endirmə funksiyalarını bloklaya bilərsən.
         </p>
 
         <label for="newVidTitle">Video Başlığı</label>
@@ -607,18 +561,6 @@
 
         <label for="newVidFile">Cihazdan / Qalereyadan Video Seç</label>
         <input id="newVidFile" type="file" accept="video/*" />
-
-        <label for="newVidCat">Kateqoriya</label>
-        <select id="newVidCat">
-          <option value="Shorts">Shorts</option>
-          <option value="Oyun & Drift">Oyun & Drift</option>
-          <option value="Yarış & Tələ">Yarış & Tələ</option>
-          <option value="Komediya">Komediya</option>
-          <option value="Texnologiya">Texnologiya</option>
-        </select>
-
-        <label for="newVidCaption">Videonun Altına Yazılacaq Mətn</label>
-        <textarea id="newVidCaption" placeholder="Video haqqında qeyd, təsvir və ya mətn yazın..."></textarea>
 
         <div class="toggle-row">
           <span>💬 Videoya yorum yazılmasını blokla</span>
@@ -731,7 +673,7 @@
 
       <div class="card">
         <h3 style="margin-top:0;">💾 Daimi Yaddaş Ehtiyatı</h3>
-        <p class="muted">Bütün videolar, bal, WON və mətnlər brauzerdə avtomatik qorunur.</p>
+        <p class="muted">Bütün videolar, bal və WON brauzerdə avtomatik qorunur.</p>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <button class="btn btn-ghost btn-sm" style="width:100%;" type="button" onclick="exportOrbitaBackup()">⬇️ Yaddaşı Saxla</button>
           <label class="btn btn-ghost btn-sm" style="width:100%; margin:0; text-align:center; cursor:pointer;">
@@ -784,7 +726,7 @@
     </div>
   </div>
 
-  <!-- 6 DÜYMƏLİ NAVİQASİYA PANELİ (WON Artır-ın sağında Yüklə düyməsi) -->
+  <!-- 6 DÜYMƏLİ NAVİQASİYA PANELİ -->
   <div class="bottom-nav" id="bottomNav" style="display:none;">
     <button class="nav-btn active" type="button" data-sec="sec-feed" onclick="switchTab('sec-feed', this)">
       <span class="ico">🎬</span><span>Videolar</span>
@@ -816,7 +758,6 @@
   let deferredInstallPrompt = null;
   let currentUser = "";
   let lastBankSyncTs = 0;
-  let activeCategoryFilter = "Hamısı";
 
   let sharedVideos = loadSharedVideos();
   let socialState = {
@@ -1067,13 +1008,6 @@
     renderAll();
   }
 
-  function selectCategoryFilter(cat, btn) {
-    activeCategoryFilter = cat || "Hamısı";
-    document.querySelectorAll("#categoryFilterPills .filter-pill").forEach(p => p.classList.remove("active"));
-    if (btn) btn.classList.add("active");
-    renderVideos();
-  }
-
   function getLevelInfo(pts) {
     const level = Math.max(1, Math.floor(pts / 100) + 1);
     const inLevel = pts % 100;
@@ -1134,10 +1068,8 @@
   function getFilteredVideos() {
     const query = (document.getElementById("feedSearchInput")?.value || "").trim().toLowerCase();
     return (Array.isArray(sharedVideos) ? sharedVideos : []).filter(v => {
-      const catMatch = activeCategoryFilter === "Hamısı" || v.category === activeCategoryFilter;
-      if (!catMatch) return false;
       if (!query) return true;
-      const hay = `${v.title || ""} ${v.caption || ""} ${v.creator || ""} ${v.category || ""}`.toLowerCase();
+      const hay = `${v.title || ""} ${v.creator || ""}`.toLowerCase();
       return hay.includes(query);
     });
   }
@@ -1151,7 +1083,7 @@
     if (!visibleVideos.length) {
       list.innerHTML = `
         <div class="card" style="text-align:center;">
-          <h3 style="margin-top:0;">Hələ uyğun video yoxdur</h3>
+          <h3 style="margin-top:0;">Hələ video yoxdur</h3>
           <p class="muted" style="margin-bottom:0;">Aşağıdakı <strong>Yüklə</strong> düyməsinə basaraq yeni video yükləyə bilərsən.</p>
         </div>
       `;
@@ -1177,10 +1109,6 @@
         ? `<video class="shorts-player" src="${v.videoDataUrl}" controls playsinline preload="metadata" onplay="registerVideoView('${v.id}')"></video>`
         : `<div class="muted" style="margin-bottom:10px;">Video faylı • ${escapeHtml(v.fileName || "Klip")}</div>`;
 
-      const captionHtml = v.caption
-        ? `<div class="video-caption">${escapeHtml(v.caption)}</div>`
-        : "";
-
       const locksBadgesHtml = `
         ${commentsBlocked ? `<span class="lock-badge">💬 Yorum Bloklu</span>` : ""}
         ${downloadBlocked ? `<span class="lock-badge">⬇️ Endirmə Bloklu</span>` : ""}
@@ -1199,12 +1127,11 @@
       return `
         <div class="video-card" id="vcard-${v.id}">
           <div class="video-stage">
-            <span class="video-tag">${escapeHtml(v.category)} • +${v.rewardPts} Bal • 👁️ ${viewsCount}</span>
+            <span class="video-tag">+${v.rewardPts} Bal • 👁️ ${viewsCount}</span>
             <h4 class="video-title">${escapeHtml(v.title)}</h4>
             <div class="video-creator">${escapeHtml(v.creator)} • ${v.durationSec} san. izləmə</div>
             ${locksBadgesHtml}
             ${mediaHtml}
-            ${captionHtml}
             <div class="progress-track">
               <div class="progress-bar" id="vprog-${v.id}" style="width:${isWatched ? "100%" : "0%"}"></div>
             </div>
@@ -1346,7 +1273,7 @@
       return;
     }
 
-    const infoText = `ORBİTA Video\nBaşlıq: ${vid.title}\nMüəllif: ${vid.creator}\nKateqoriya: ${vid.category}\nMətn: ${vid.caption || ""}`;
+    const infoText = `ORBİTA Video\nBaşlıq: ${vid.title}\nMüəllif: ${vid.creator}`;
     const blob = new Blob([infoText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1422,14 +1349,11 @@
   function publishVideo() {
     clearAlert();
     const titleEl = document.getElementById("newVidTitle");
-    const catEl = document.getElementById("newVidCat");
     const fileEl = document.getElementById("newVidFile");
-    const captionEl = document.getElementById("newVidCaption");
     const blockCommentsEl = document.getElementById("blockCommentsCheck");
     const blockDownloadEl = document.getElementById("blockDownloadCheck");
 
     const title = titleEl.value.trim();
-    const caption = captionEl ? captionEl.value.trim() : "";
     const commentsBlocked = !!(blockCommentsEl && blockCommentsEl.checked);
     const downloadBlocked = !!(blockDownloadEl && blockDownloadEl.checked);
     const file = fileEl && fileEl.files ? fileEl.files[0] : null;
@@ -1456,13 +1380,11 @@
       sharedVideos.unshift({
         id: "v_" + Date.now(),
         title,
-        caption,
         commentsBlocked,
         downloadBlocked,
         views: 0,
         owner: currentUser,
         creator: "@" + currentUser,
-        category: catEl.value,
         fileName: file.name,
         videoDataUrl,
         durationSec: 4,
@@ -1473,7 +1395,6 @@
       });
 
       titleEl.value = "";
-      if (captionEl) captionEl.value = "";
       if (blockCommentsEl) blockCommentsEl.checked = false;
       if (blockDownloadEl) blockDownloadEl.checked = false;
       if (fileEl) fileEl.value = "";
