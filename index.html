@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>ORBİTA — Video, Bal & WON</title>
+  <title>ORBİTA — Video & Bal</title>
   <link rel="manifest" id="orbitaMainManifestLink" href="/static/manifest.json" />
   <meta name="theme-color" content="#0b132b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -169,7 +169,7 @@
     }
     .muted { color: var(--muted); font-size: 13px; }
     label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea {
+    input {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
@@ -420,25 +420,25 @@
       background: #121a33;
       border-top: 1px solid rgba(255,255,255,0.1);
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      padding: 7px 1px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 2px;
       z-index: 40;
     }
     .nav-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 4px 1px;
+      padding: 4px 2px;
     }
     .nav-btn.active { color: var(--accent-2); }
-    .nav-btn span.ico { font-size: 16px; }
+    .nav-btn span.ico { font-size: 17px; }
 
     .toast {
       position: fixed;
@@ -494,7 +494,7 @@
     <div class="card">
       <h2 style="margin-top:0;">ORBİTA-ya Giriş</h2>
       <p class="muted">
-        Videolara baxaraq <strong>Bal</strong> topla, balı <strong>WON</strong>-a çevir, <strong>Yüklə</strong> bölməsindən video paylaş və balansını sinxron saxla.
+        Videolara baxaraq <strong>Bal</strong> topla, <strong>Yüklə</strong> bölməsindən video paylaş və hesabını idarə et.
       </p>
       <label for="loginUser">İstifadəçi Adı</label>
       <input id="loginUser" type="text" placeholder="ORBİTA" autocomplete="username" />
@@ -548,7 +548,7 @@
       <div id="videoFeedList"></div>
     </div>
 
-    <!-- YENİ YÜKLƏ PANELİ (Kateqoriya və video altına mətn sahələri silindi) -->
+    <!-- YÜKLƏ PANELİ -->
     <div class="section" id="sec-upload">
       <div class="card">
         <h3 style="margin:0 0 8px; font-size:17px;">📤 Video Yükləmə Paneli (10 WON • +25 Bal)</h3>
@@ -576,56 +576,18 @@
       </div>
     </div>
 
-    <!-- WON ARTIR BÖLMƏSİ -->
-    <div class="section" id="sec-boost">
-      <div class="card">
-        <h3 style="margin-top:0;">🚀 WON Artır və BANK Orbita-ya Göndər</h3>
-        <p class="muted">
-          Burada topladığın <strong>Orbita Balı</strong>-nı <strong>WON</strong>-a çevirə və <strong>BANK Orbita</strong> açılanda WON balansını birbaşa artıra bilərsən.
-        </p>
-
-        <label for="convertPtsInput">Balı WON-a Çevir (100 Bal = 25 WON)</label>
-        <div style="display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:start;">
-          <input id="convertPtsInput" type="number" min="100" step="100" value="100" />
-          <button class="btn btn-orange" type="button" style="width:auto;" onclick="convertPointsToWon()">Çevir</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">🏦 BANK Orbita Açılışında WON Artır</h3>
-        <p class="muted">
-          Aktiv WON balansından əlavə artım paketlə. <strong>BANK Orbita</strong> açılanda bu məbləğ balansına əlavə olunur.
-        </p>
-
-        <div style="background:var(--card-2); padding:12px; border-radius:14px; margin-bottom:12px;">
-          <div class="muted">Gözləyən WON Artımı:</div>
-          <div style="font-size:22px; font-weight:900; color:#4ade80; margin-top:4px;" id="pendingBoostWon">0.00 WON</div>
-        </div>
-
-        <label for="boostAddInput">Artırılacaq Əlavə WON Miqdarı</label>
-        <input id="boostAddInput" type="number" min="10" step="10" value="100" />
-
-        <button class="btn btn-green" type="button" onclick="queueWonBoostForBank()">
-          ⚡ WON Artımını Hazırla
-        </button>
-        <button class="btn btn-ghost" type="button" style="margin-top:8px;" onclick="openBankOrbitaWithBoost()">
-          🏦 BANK Orbita Körpüsünü Yenilə
-        </button>
-      </div>
-    </div>
-
     <!-- XƏRCLƏ BÖLMƏSİ -->
     <div class="section" id="sec-spend">
       <div class="card">
         <h3 style="margin-top:0;">🛍️ WON Xərcləmə Mərkəzi</h3>
-        <p class="muted">WON xərclədikcə həm səviyyən artır, həm də <strong>BANK Orbita</strong> üçün bonus WON artımı açılır.</p>
+        <p class="muted">WON xərcləyərək sosial balını və səviyyəni artıra bilərsən.</p>
 
         <div class="shop-item">
           <div>
-            <strong>🚀 WON Turbo Paket (+150 WON Artım)</strong>
-            <div class="muted">BANK Orbita açılanda +150 WON əlavə edir</div>
+            <strong>🚀 Sosial Başlanğıc Paketi (+40 Bal)</strong>
+            <div class="muted">Səviyyə irəliləyişini sürətləndirir</div>
           </div>
-          <button class="btn btn-green btn-sm" type="button" onclick="buyShopPerk('turbo150', 100, 150, 40)">100 WON</button>
+          <button class="btn btn-green btn-sm" type="button" onclick="buyShopPerk(100, 40)">100 WON</button>
         </div>
 
         <div class="shop-item">
@@ -633,15 +595,15 @@
             <strong>🎯 Video Viral Boost (+60 Bal)</strong>
             <div class="muted">İzləmə və bəyənmə balını dərhal artırır</div>
           </div>
-          <button class="btn btn-purple btn-sm" type="button" onclick="buyShopPerk('boost60', 50, 0, 60)">50 WON</button>
+          <button class="btn btn-purple btn-sm" type="button" onclick="buyShopPerk(50, 60)">50 WON</button>
         </div>
 
         <div class="shop-item">
           <div>
-            <strong>👑 VIP Sosial Nişan (+350 WON Artım)</strong>
-            <div class="muted">BANK Orbita açılanda +350 WON və +120 Bal verir</div>
+            <strong>👑 VIP Sosial Nişan (+120 Bal)</strong>
+            <div class="muted">Profil səviyyəsini və reytinq balını yüksəldir</div>
           </div>
-          <button class="btn btn-orange btn-sm" type="button" onclick="buyShopPerk('vip350', 220, 350, 120)">220 WON</button>
+          <button class="btn btn-orange btn-sm" type="button" onclick="buyShopPerk(220, 120)">220 WON</button>
         </div>
       </div>
     </div>
@@ -653,7 +615,7 @@
         <div class="shop-item">
           <div>
             <strong>Gündəlik Sosial Giriş Bonusu</strong>
-            <div class="muted">Gündə 1 dəfə +50 Bal və +20 WON</div>
+            <div class="muted">Gündə 1 dəfə +50 Bal</div>
           </div>
           <button class="btn btn-green btn-sm" type="button" id="dailySocialBtn" onclick="claimDailySocial()">Al</button>
         </div>
@@ -708,31 +670,21 @@
 
       <div class="card">
         <h3 style="margin-top:0;">👤 Profil Məlumatları</h3>
-        <div class="shop-item">
+        <div class="shop-item" style="margin-bottom:0;">
           <div>
             <strong>İstifadəçi Adı</strong>
             <div class="muted" id="profUserDetail">-</div>
           </div>
           <span class="level-badge" id="profLevelBadge">Səviyyə 1</span>
         </div>
-        <div class="shop-item" style="margin-bottom:0;">
-          <div>
-            <strong>Gözləyən BANK Orbita Artımı</strong>
-            <div class="muted">BANK Orbita açılanda balansına əlavə olunacaq</div>
-          </div>
-          <strong style="color:#4ade80;" id="profPendingBoost">0.00 WON</strong>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- 6 DÜYMƏLİ NAVİQASİYA PANELİ -->
+  <!-- 5 DÜYMƏLİ NAVİQASİYA PANELİ (WON Artır tamamilə ləğv edildi) -->
   <div class="bottom-nav" id="bottomNav" style="display:none;">
     <button class="nav-btn active" type="button" data-sec="sec-feed" onclick="switchTab('sec-feed', this)">
       <span class="ico">🎬</span><span>Videolar</span>
-    </button>
-    <button class="nav-btn" type="button" data-sec="sec-boost" onclick="switchTab('sec-boost', this)">
-      <span class="ico">🚀</span><span>WON Artır</span>
     </button>
     <button class="nav-btn" type="button" data-sec="sec-upload" onclick="switchTab('sec-upload', this)">
       <span class="ico">📤</span><span>Yüklə</span>
@@ -766,8 +718,7 @@
     watchedCount: 0,
     watchedVideoIds: [],
     watchQuestClaimed: false,
-    dailyClaimDate: "",
-    pendingBankWonBoost: 0
+    dailyClaimDate: ""
   };
 
   const watchTimers = {};
@@ -1022,7 +973,6 @@
     const lvl = getLevelInfo(pts);
     const watchedIds = Array.isArray(socialState.watchedVideoIds) ? socialState.watchedVideoIds : [];
     const cardNum = formatCardNumber(currentUser);
-    const pendingBoostStr = Number(socialState.pendingBankWonBoost || 0).toFixed(2) + " WON";
 
     document.getElementById("hdrWon").textContent = wonStr + " WON";
     document.getElementById("hdrPts").textContent = pts + " Bal";
@@ -1034,7 +984,6 @@
     document.getElementById("stWatched").textContent = socialState.watchedCount || 0;
     document.getElementById("xpBar").style.width = lvl.pct + "%";
     document.getElementById("xpText").textContent = `Səviyyə ${lvl.level} (${lvl.pct}/100 Bal) • Növbəti səviyyəyə: ${lvl.needed} Bal`;
-    document.getElementById("pendingBoostWon").textContent = pendingBoostStr;
 
     document.getElementById("profWonBalance").textContent = wonStr + " WON";
     document.getElementById("profCardNumber").textContent = cardNum;
@@ -1042,7 +991,6 @@
     document.getElementById("profPtsValue").textContent = pts + " Bal";
     document.getElementById("profUserDetail").textContent = currentUser || "-";
     document.getElementById("profLevelBadge").textContent = `Səviyyə ${lvl.level}`;
-    document.getElementById("profPendingBoost").textContent = pendingBoostStr;
 
     const today = new Date().toISOString().slice(0, 10);
     const dailyBtn = document.getElementById("dailySocialBtn");
@@ -1407,72 +1355,7 @@
     reader.readAsDataURL(file);
   }
 
-  function convertPointsToWon() {
-    clearAlert();
-    const ptsInput = parseInt(document.getElementById("convertPtsInput").value, 10) || 0;
-    if (ptsInput < 100 || ptsInput % 100 !== 0) {
-      showAlert("Minimum 100 Bal və 100-ün qatları daxil edin (100 Bal = 25 WON)!");
-      return;
-    }
-    if (Number(socialState.points) < ptsInput) {
-      showAlert("Kifayət qədər Orbita Balınız yoxdur!");
-      return;
-    }
-    const gainedWon = Number(((ptsInput / 100) * 25).toFixed(2));
-    socialState.points = Number(socialState.points) - ptsInput;
-    socialState.won = Number((Number(socialState.won) + gainedWon).toFixed(2));
-    showToast(`🔄 ${ptsInput} Bal → +${gainedWon.toFixed(2)} WON çevrildi!`);
-    renderAll();
-  }
-
-  function queueWonBoostForBank() {
-    clearAlert();
-    const addAmt = Number(parseFloat(document.getElementById("boostAddInput").value).toFixed(2));
-    if (!Number.isFinite(addAmt) || addAmt <= 0) {
-      showAlert("Düzgün əlavə WON miqdarı daxil edin!");
-      return;
-    }
-    if (Number(socialState.won) < addAmt) {
-      showAlert("Sosial WON balansınızda kifayət qədər WON yoxdur!");
-      return;
-    }
-
-    socialState.won = Number((Number(socialState.won) - addAmt).toFixed(2));
-    socialState.pendingBankWonBoost = Number((Number(socialState.pendingBankWonBoost || 0) + addAmt).toFixed(2));
-    pushBoostPayloadToBridge();
-    showToast(`⚡ +${addAmt.toFixed(2)} WON artım hazırlandı! BANK Orbita açılanda tətbiq olunacaq.`);
-    renderAll();
-  }
-
-  function pushBoostPayloadToBridge() {
-    const boostAmt = Number(socialState.pendingBankWonBoost || 0);
-    if (boostAmt <= 0) return;
-
-    const payload = {
-      username: currentUser,
-      boostWon: boostAmt,
-      updatedAt: Date.now()
-    };
-    localStorage.setItem("orbita_pending_bank_boost_" + currentUser, JSON.stringify(payload));
-    localStorage.setItem("orbita_pending_bank_boost_latest", JSON.stringify(payload));
-
-    if (bridgeChannel) {
-      bridgeChannel.postMessage({ type: "ORBITA_WON_BOOST", payload });
-    }
-  }
-
-  function openBankOrbitaWithBoost() {
-    pushBoostPayloadToBridge();
-    const boostAmt = Number(socialState.pendingBankWonBoost || 0);
-    if (boostAmt > 0) {
-      showToast(`🏦 BANK Orbita üçün +${boostAmt.toFixed(2)} WON artım göndərildi!`);
-    } else {
-      showToast("🏦 BANK Orbita körpüsü hazırlandı!");
-    }
-    renderAll();
-  }
-
-  function buyShopPerk(code, wonCost, bankBoostWon, bonusPts) {
+  function buyShopPerk(wonCost, bonusPts) {
     clearAlert();
     const cost = Number(wonCost);
     if (Number(socialState.won) < cost) {
@@ -1484,12 +1367,8 @@
     if (bonusPts > 0) {
       socialState.points = Number(socialState.points || 0) + bonusPts;
     }
-    if (bankBoostWon > 0) {
-      socialState.pendingBankWonBoost = Number((Number(socialState.pendingBankWonBoost || 0) + bankBoostWon).toFixed(2));
-      pushBoostPayloadToBridge();
-    }
 
-    showToast(`🛍️ Paket alındı! +${bonusPts} Bal${bankBoostWon > 0 ? ` və BANK Orbita üçün +${bankBoostWon} WON artım` : ""}!`);
+    showToast(`🛍️ Paket alındı! +${bonusPts} Bal qazandınız!`);
     renderAll();
   }
 
@@ -1498,8 +1377,7 @@
     if (socialState.dailyClaimDate === today) return;
     socialState.dailyClaimDate = today;
     socialState.points = Number(socialState.points || 0) + 50;
-    socialState.won = Number((Number(socialState.won || 0) + 20).toFixed(2));
-    showToast("🎁 Gündəlik bonus alındı: +50 Bal və +20 WON!");
+    showToast("🎁 Gündəlik bonus alındı: +50 Bal!");
     renderAll();
   }
 
@@ -1578,14 +1456,7 @@
     bridgeChannel.onmessage = (ev) => {
       const msg = ev && ev.data;
       if (!msg) return;
-      if (msg.type === "ORBITA_BOOST_APPLIED") {
-        if (msg.username && currentUser && msg.username === currentUser) {
-          socialState.pendingBankWonBoost = 0;
-          saveSocialState();
-          renderAll();
-          showToast("✅ BANK Orbita WON artımını balansına əlavə etdi!");
-        }
-      } else if (msg.type === "BANK_WON_BALANCE_UPDATE" && msg.payload) {
+      if (msg.type === "BANK_WON_BALANCE_UPDATE" && msg.payload) {
         if (currentUser && syncWonFromBankStorage(msg.payload)) {
           renderAll();
           showToast(`🏦 BANK Orbita-dan balans yeniləndi: ${Number(socialState.won).toFixed(2)} WON`);
@@ -1604,4 +1475,4 @@
   });
 </script>
 </body>
-  </html>
+          </html>
