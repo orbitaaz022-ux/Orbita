@@ -106,6 +106,128 @@
       font-weight: 800;
       white-space: nowrap;
     }
+
+    /* Sağ üst küncdə 2 düz xət düyməsi və kiçik menyu paneli */
+    .two-lines-btn {
+      width: 36px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: var(--card-2);
+      color: #fff;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .two-lines-btn span {
+      display: block;
+      width: 17px;
+      height: 2.2px;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .corner-menu-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(0,0,0,0.35);
+    }
+    .corner-menu-backdrop.open { display: block; }
+    .corner-menu-panel {
+      display: none;
+      position: fixed;
+      top: 58px;
+      right: 12px;
+      width: 220px;
+      background: #18223d;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 8px;
+      z-index: 80;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+    }
+    .corner-menu-panel.open { display: block; }
+    .corner-menu-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .corner-menu-item:hover {
+      background: rgba(255,255,255,0.08);
+    }
+    .corner-menu-item.danger {
+      color: #fca5a5;
+    }
+    .corner-menu-item.danger:hover {
+      background: rgba(230, 57, 70, 0.18);
+    }
+    .corner-menu-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+      margin: 4px 0;
+    }
+
+    /* Hesabı Redaktə et modal/panel */
+    .edit-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 22, 0.72);
+      z-index: 85;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .edit-modal-backdrop.open { display: flex; }
+    .edit-modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.6);
+    }
+    .avatar-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .avatar-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+
     .container { padding: 14px; }
     .card {
       background: var(--card);
@@ -338,6 +460,24 @@
       margin-bottom: 10px;
     }
 
+    .profile-header-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
     .bank-orbita-card {
       background: linear-gradient(135deg, #0f172a 0%, #1d3557 52%, #0d9488 100%);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -452,7 +592,7 @@
       border-radius: 12px;
       font-size: 13px;
       font-weight: 700;
-      z-index: 90;
+      z-index: 95;
       display: none;
       max-width: 92%;
       text-align: center;
@@ -485,6 +625,59 @@
         <span class="pill-won" id="hdrWon">0.00 WON</span>
         <span class="pill-pts" id="hdrPts">0 Bal</span>
       </div>
+      <button class="two-lines-btn" id="twoLinesMenuBtn" type="button" aria-label="Menyu" style="display:none;" onclick="toggleCornerMenu()">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Sağ üst küncdəki 2 düz xətə basanda açılan kiçik panel -->
+  <div class="corner-menu-backdrop" id="cornerMenuBackdrop" onclick="closeCornerMenu()"></div>
+  <div class="corner-menu-panel" id="cornerMenuPanel">
+    <button class="corner-menu-item" type="button" onclick="openEditAccountModal()">
+      ✏️ Hesabı Redaktə et
+    </button>
+    <button class="corner-menu-item" type="button" onclick="goProfileFromMenu()">
+      👤 Profilə keç
+    </button>
+    <div class="corner-menu-divider"></div>
+    <button class="corner-menu-item" type="button" onclick="logoutAccount()">
+      🚪 Hesabdan çıx
+    </button>
+    <button class="corner-menu-item danger" type="button" onclick="deleteCurrentAccount()">
+      🗑️ Hesabı SİL
+    </button>
+  </div>
+
+  <!-- Hesabı Redaktə et paneli -->
+  <div class="edit-modal-backdrop" id="editAccountModal">
+    <div class="edit-modal-card">
+      <h3 style="margin:0 0 12px;">✏️ Hesabı Redaktə et</h3>
+
+      <div class="avatar-preview-wrap">
+        <div class="avatar-circle" id="editAvatarPreview">O</div>
+        <div>
+          <div style="font-size:13px; font-weight:800;">Profil Şəkli</div>
+          <div class="muted" style="font-size:11.5px;">Qalereyadan yeni şəkil seç və ya sil</div>
+        </div>
+      </div>
+
+      <label for="editAccountNameInput">Hesabın Adı</label>
+      <input id="editAccountNameInput" type="text" placeholder="Yeni hesab adı" />
+
+      <label for="editAccountBioInput">Qısa Status / Bio (Əlavə)</label>
+      <input id="editAccountBioInput" type="text" placeholder="Məs: ORBİTA yaradıcısı" />
+
+      <label for="editAccountAvatarFile">Profil Şəklini Dəyiş</label>
+      <input id="editAccountAvatarFile" type="file" accept="image/*" onchange="previewSelectedAvatar(event)" />
+
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1;" type="button" onclick="clearSelectedAvatar()">Şəkli Sil</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1;" type="button" onclick="closeEditAccountModal()">Bağla</button>
+      </div>
+
+      <button class="btn btn-green" type="button" onclick="saveAccountEdits()">💾 Yadda Saxla</button>
     </div>
   </div>
 
@@ -513,9 +706,12 @@
     <div class="section active" id="sec-feed">
       <div class="hero-banner">
         <div class="hero-top">
-          <div>
-            <div class="muted" style="color:#e2e8f0;">Xoş gəldin, <strong id="uLabel">-</strong></div>
-            <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">Kart: <span id="uCardLabel">-</span></div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="avatar-circle" id="feedAvatarCircle" style="width:44px; height:44px; font-size:17px;">O</div>
+            <div>
+              <div class="muted" style="color:#e2e8f0;">Xoş gəldin, <strong id="uLabel">-</strong></div>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">Kart: <span id="uCardLabel">-</span></div>
+            </div>
           </div>
           <span class="level-badge" id="uLevelBadge">Səviyyə 1 • Yeni İzləyici</span>
         </div>
@@ -648,6 +844,17 @@
 
     <!-- PROFİL BÖLMƏSİ -->
     <div class="section" id="sec-profile">
+      <div class="profile-header-card">
+        <div class="profile-identity">
+          <div class="avatar-circle" id="profAvatarCircle">O</div>
+          <div style="min-width:0;">
+            <div style="font-size:16px; font-weight:900; overflow:hidden; text-overflow:ellipsis;" id="profDisplayName">-</div>
+            <div class="muted" style="font-size:12px;" id="profBioText">ORBİTA istifadəçisi</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="openEditAccountModal()">✏️ Redaktə</button>
+      </div>
+
       <div class="bank-orbita-card">
         <div class="bank-card-top">
           <span class="bank-card-brand">BANK ORBİTA</span>
@@ -669,19 +876,30 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">👤 Profil Məlumatları</h3>
-        <div class="shop-item" style="margin-bottom:0;">
+        <h3 style="margin-top:0;">👤 Profil Məlumatları & İdarəetmə</h3>
+        <div class="shop-item">
           <div>
             <strong>İstifadəçi Adı</strong>
             <div class="muted" id="profUserDetail">-</div>
           </div>
           <span class="level-badge" id="profLevelBadge">Səviyyə 1</span>
         </div>
+        <div class="shop-item">
+          <div>
+            <strong>Yüklədiyim Videolar</strong>
+            <div class="muted">Hesabınıza aid video sayı</div>
+          </div>
+          <strong style="color:#93c5fd;" id="profMyVideosCount">0</strong>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+          <button class="btn btn-ghost" type="button" onclick="logoutAccount()">🚪 Hesabdan çıx</button>
+          <button class="btn btn-red" type="button" onclick="deleteCurrentAccount()">🗑️ Hesabı SİL</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 5 DÜYMƏLİ NAVİQASİYA PANELİ (WON Artır tamamilə ləğv edildi) -->
+  <!-- 5 DÜYMƏLİ NAVİQASİYA PANELİ -->
   <div class="bottom-nav" id="bottomNav" style="display:none;">
     <button class="nav-btn active" type="button" data-sec="sec-feed" onclick="switchTab('sec-feed', this)">
       <span class="ico">🎬</span><span>Videolar</span>
@@ -704,12 +922,14 @@
 <script>
   const BRIDGE_CHANNEL_NAME = "orbita_won_bridge_v1";
   const SHARED_VIDEOS_KEY = "orbita_user_shorts_v1";
+  const ACCOUNTS_AUTH_KEY = "orbita_accounts_auth_v1";
   const VIDEO_UPLOAD_COST_WON = 10;
   const bridgeChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(BRIDGE_CHANNEL_NAME) : null;
 
   let deferredInstallPrompt = null;
   let currentUser = "";
   let lastBankSyncTs = 0;
+  let tempAvatarDataUrl = "";
 
   let sharedVideos = loadSharedVideos();
   let socialState = {
@@ -718,10 +938,29 @@
     watchedCount: 0,
     watchedVideoIds: [],
     watchQuestClaimed: false,
-    dailyClaimDate: ""
+    dailyClaimDate: "",
+    avatarDataUrl: "",
+    bio: "ORBİTA istifadəçisi"
   };
 
   const watchTimers = {};
+
+  function loadAccountsAuthMap() {
+    try {
+      const raw = localStorage.getItem(ACCOUNTS_AUTH_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function saveAccountsAuthMap(map) {
+    try {
+      localStorage.setItem(ACCOUNTS_AUTH_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
 
   function loadSharedVideos() {
     try {
@@ -851,6 +1090,185 @@
     el.classList.remove("show");
   }
 
+  function toggleCornerMenu() {
+    const panel = document.getElementById("cornerMenuPanel");
+    const backdrop = document.getElementById("cornerMenuBackdrop");
+    if (!panel || !backdrop) return;
+    const isOpen = panel.classList.contains("open");
+    panel.classList.toggle("open", !isOpen);
+    backdrop.classList.toggle("open", !isOpen);
+  }
+
+  function closeCornerMenu() {
+    const panel = document.getElementById("cornerMenuPanel");
+    const backdrop = document.getElementById("cornerMenuBackdrop");
+    if (panel) panel.classList.remove("open");
+    if (backdrop) backdrop.classList.remove("open");
+  }
+
+  function goProfileFromMenu() {
+    closeCornerMenu();
+    const profBtn = document.querySelector('.nav-btn[data-sec="sec-profile"]');
+    switchTab("sec-profile", profBtn);
+  }
+
+  function renderAvatarElement(el, avatarUrl, name) {
+    if (!el) return;
+    const letter = (name || "O").trim().charAt(0).toUpperCase() || "O";
+    if (avatarUrl) {
+      el.innerHTML = `<img src="${avatarUrl}" alt="Avatar" style="width:100%; height:100%; object-fit:cover; border-radius:50%; display:block;" />`;
+    } else {
+      el.textContent = letter;
+    }
+  }
+
+  function openEditAccountModal() {
+    closeCornerMenu();
+    if (!currentUser) return;
+    tempAvatarDataUrl = socialState.avatarDataUrl || "";
+    document.getElementById("editAccountNameInput").value = currentUser;
+    document.getElementById("editAccountBioInput").value = socialState.bio || "ORBİTA istifadəçisi";
+    document.getElementById("editAccountAvatarFile").value = "";
+    renderAvatarElement(document.getElementById("editAvatarPreview"), tempAvatarDataUrl, currentUser);
+    document.getElementById("editAccountModal").classList.add("open");
+  }
+
+  function closeEditAccountModal() {
+    document.getElementById("editAccountModal").classList.remove("open");
+  }
+
+  function previewSelectedAvatar(ev) {
+    const file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      tempAvatarDataUrl = String(reader.result || "");
+      const nameVal = document.getElementById("editAccountNameInput").value.trim() || currentUser;
+      renderAvatarElement(document.getElementById("editAvatarPreview"), tempAvatarDataUrl, nameVal);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearSelectedAvatar() {
+    tempAvatarDataUrl = "";
+    document.getElementById("editAccountAvatarFile").value = "";
+    const nameVal = document.getElementById("editAccountNameInput").value.trim() || currentUser;
+    renderAvatarElement(document.getElementById("editAvatarPreview"), "", nameVal);
+  }
+
+  function saveAccountEdits() {
+    clearAlert();
+    const newName = document.getElementById("editAccountNameInput").value.trim();
+    const newBio = document.getElementById("editAccountBioInput").value.trim() || "ORBİTA istifadəçisi";
+    if (!newName) {
+      showToast("Hesabın adını boş buraxmayın!");
+      return;
+    }
+
+    const oldName = currentUser;
+    socialState.avatarDataUrl = tempAvatarDataUrl || "";
+    socialState.bio = newBio;
+
+    if (newName !== oldName) {
+      const authMap = loadAccountsAuthMap();
+      if (authMap[oldName]) {
+        authMap[newName] = authMap[oldName];
+        delete authMap[oldName];
+        saveAccountsAuthMap(authMap);
+      }
+
+      const oldStateKey = "orbita_social_state_" + oldName;
+      const newStateKey = "orbita_social_state_" + newName;
+      const toSave = { ...socialState };
+      delete toSave.videos;
+      localStorage.setItem(newStateKey, JSON.stringify(toSave));
+      localStorage.removeItem(oldStateKey);
+
+      const oldBankSync = localStorage.getItem("orbita_bank_sync_" + oldName);
+      if (oldBankSync) {
+        localStorage.setItem("orbita_bank_sync_" + newName, oldBankSync);
+        localStorage.removeItem("orbita_bank_sync_" + oldName);
+      }
+
+      sharedVideos = sharedVideos.map(v => {
+        if (v.owner === oldName) {
+          return { ...v, owner: newName, creator: "@" + newName };
+        }
+        return v;
+      });
+      saveSharedVideos(sharedVideos);
+
+      currentUser = newName;
+      localStorage.setItem("bank_orbita_user", newName);
+    } else {
+      saveSocialState();
+    }
+
+    closeEditAccountModal();
+    renderAll();
+    showToast("✅ Hesab məlumatları yeniləndi!");
+  }
+
+  function logoutAccount() {
+    closeCornerMenu();
+    if (!currentUser) return;
+    saveSocialState();
+    currentUser = "";
+    localStorage.removeItem("bank_orbita_user");
+    document.getElementById("loginPin").value = "";
+    document.getElementById("mainScreen").style.display = "none";
+    document.getElementById("bottomNav").style.display = "none";
+    document.getElementById("topWallet").style.display = "none";
+    document.getElementById("twoLinesMenuBtn").style.display = "none";
+    document.getElementById("authScreen").style.display = "block";
+    showToast("🚪 Hesabdan çıxıldı. Eyni ad və kodla yenidən daxil ola bilərsən.");
+  }
+
+  function deleteCurrentAccount() {
+    closeCornerMenu();
+    if (!currentUser) return;
+    const targetUser = currentUser;
+    const ok = confirm(`"${targetUser}" hesabı tamamilə SİLİNSİN? Bu hesaba aid bütün məlumatlar silinəcək.`);
+    if (!ok) return;
+
+    // Hesaba aid bütün məlumatları sil
+    localStorage.removeItem("orbita_social_state_" + targetUser);
+    localStorage.removeItem("orbita_bank_sync_" + targetUser);
+    if (localStorage.getItem("bank_orbita_user") === targetUser) {
+      localStorage.removeItem("bank_orbita_user");
+    }
+
+    const authMap = loadAccountsAuthMap();
+    if (authMap[targetUser]) {
+      delete authMap[targetUser];
+      saveAccountsAuthMap(authMap);
+    }
+
+    sharedVideos = sharedVideos.filter(v => v.owner !== targetUser);
+    saveSharedVideos(sharedVideos);
+
+    currentUser = "";
+    socialState = {
+      won: 250,
+      points: 120,
+      watchedCount: 0,
+      watchedVideoIds: [],
+      watchQuestClaimed: false,
+      dailyClaimDate: "",
+      avatarDataUrl: "",
+      bio: "ORBİTA istifadəçisi"
+    };
+
+    document.getElementById("loginUser").value = "";
+    document.getElementById("loginPin").value = "";
+    document.getElementById("mainScreen").style.display = "none";
+    document.getElementById("bottomNav").style.display = "none";
+    document.getElementById("topWallet").style.display = "none";
+    document.getElementById("twoLinesMenuBtn").style.display = "none";
+    document.getElementById("authScreen").style.display = "block";
+    showToast(`🗑️ "${targetUser}" hesabı və ona aid məlumatlar silindi.`);
+  }
+
   function formatCardNumber(name) {
     let h1 = 0, h2 = 0, h3 = 0;
     for (let i = 0; i < name.length; i++) {
@@ -876,6 +1294,16 @@
 
   function loadSocialState() {
     sharedVideos = loadSharedVideos();
+    socialState = {
+      won: 250,
+      points: 120,
+      watchedCount: 0,
+      watchedVideoIds: [],
+      watchQuestClaimed: false,
+      dailyClaimDate: "",
+      avatarDataUrl: "",
+      bio: "ORBİTA istifadəçisi"
+    };
     const raw = localStorage.getItem(storageKey());
     if (raw) {
       try {
@@ -925,12 +1353,25 @@
 
   function loginSocial() {
     clearAlert();
+    closeCornerMenu();
     const u = document.getElementById("loginUser").value.trim();
     const p = document.getElementById("loginPin").value.trim();
     if (!u || !p) {
       showToast("İstifadəçi adı və PIN daxil edin!");
       return;
     }
+
+    const authMap = loadAccountsAuthMap();
+    if (authMap[u]) {
+      if (authMap[u].pin !== p) {
+        showAlert("Bu hesab üçün PIN / şifrə səhvdir!");
+        return;
+      }
+    } else {
+      authMap[u] = { pin: p, createdAt: Date.now() };
+      saveAccountsAuthMap(authMap);
+    }
+
     currentUser = u;
     localStorage.setItem("bank_orbita_user", u);
     loadSocialState();
@@ -940,6 +1381,7 @@
     document.getElementById("mainScreen").style.display = "block";
     document.getElementById("bottomNav").style.display = "grid";
     document.getElementById("topWallet").style.display = "flex";
+    document.getElementById("twoLinesMenuBtn").style.display = "inline-flex";
 
     renderAll();
     if (synced) {
@@ -951,6 +1393,7 @@
 
   function switchTab(secId, btn) {
     clearAlert();
+    closeCornerMenu();
     syncWonFromBankStorage();
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.getElementById(secId).classList.add("active");
@@ -973,6 +1416,7 @@
     const lvl = getLevelInfo(pts);
     const watchedIds = Array.isArray(socialState.watchedVideoIds) ? socialState.watchedVideoIds : [];
     const cardNum = formatCardNumber(currentUser);
+    const myVidsCount = (Array.isArray(sharedVideos) ? sharedVideos : []).filter(v => v.owner === currentUser).length;
 
     document.getElementById("hdrWon").textContent = wonStr + " WON";
     document.getElementById("hdrPts").textContent = pts + " Bal";
@@ -985,12 +1429,18 @@
     document.getElementById("xpBar").style.width = lvl.pct + "%";
     document.getElementById("xpText").textContent = `Səviyyə ${lvl.level} (${lvl.pct}/100 Bal) • Növbəti səviyyəyə: ${lvl.needed} Bal`;
 
+    renderAvatarElement(document.getElementById("feedAvatarCircle"), socialState.avatarDataUrl, currentUser);
+    renderAvatarElement(document.getElementById("profAvatarCircle"), socialState.avatarDataUrl, currentUser);
+
+    document.getElementById("profDisplayName").textContent = currentUser || "-";
+    document.getElementById("profBioText").textContent = socialState.bio || "ORBİTA istifadəçisi";
     document.getElementById("profWonBalance").textContent = wonStr + " WON";
     document.getElementById("profCardNumber").textContent = cardNum;
     document.getElementById("profHolderName").textContent = currentUser || "-";
     document.getElementById("profPtsValue").textContent = pts + " Bal";
     document.getElementById("profUserDetail").textContent = currentUser || "-";
     document.getElementById("profLevelBadge").textContent = `Səviyyə ${lvl.level}`;
+    document.getElementById("profMyVideosCount").textContent = String(myVidsCount);
 
     const today = new Date().toISOString().slice(0, 10);
     const dailyBtn = document.getElementById("dailySocialBtn");
@@ -1475,4 +1925,4 @@
   });
 </script>
 </body>
-          </html>
+  </html>
