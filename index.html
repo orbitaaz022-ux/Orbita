@@ -143,7 +143,7 @@
       position: fixed;
       top: 58px;
       right: 12px;
-      width: 220px;
+      width: 224px;
       background: #18223d;
       border: 1px solid rgba(255,255,255,0.18);
       border-radius: 16px;
@@ -182,12 +182,12 @@
       margin: 4px 0;
     }
 
-    /* Hesabı Redaktə et modal/panel */
+    /* Ekranın ortasında açılan modallar */
     .edit-modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(5, 9, 22, 0.72);
+      background: rgba(5, 9, 22, 0.75);
       z-index: 85;
       align-items: center;
       justify-content: center;
@@ -196,13 +196,48 @@
     .edit-modal-backdrop.open { display: flex; }
     .edit-modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 410px;
       background: var(--card);
       border: 1px solid rgba(255,255,255,0.16);
       border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 20px 44px rgba(0,0,0,0.6);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.65);
     }
+    .terms-modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.65);
+    }
+    .terms-list-scroll {
+      overflow-y: auto;
+      padding-right: 4px;
+      margin: 10px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .term-row {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .term-row strong {
+      color: var(--accent-2);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
     .avatar-preview-wrap {
       display: flex;
       align-items: center;
@@ -637,6 +672,9 @@
     <button class="corner-menu-item" type="button" onclick="openEditAccountModal()">
       ✏️ Hesabı Redaktə et
     </button>
+    <button class="corner-menu-item" type="button" onclick="openProgramTermsModal()">
+      📜 Proqram Şərtləri
+    </button>
     <div class="corner-menu-divider"></div>
     <button class="corner-menu-item" type="button" onclick="logoutAccount()">
       🚪 Hesabdan çıx
@@ -644,6 +682,16 @@
     <button class="corner-menu-item danger" type="button" onclick="deleteCurrentAccount()">
       🗑️ Hesabı SİL
     </button>
+  </div>
+
+  <!-- Ekranın ortasında açılan Proqram Şərtləri paneli -->
+  <div class="edit-modal-backdrop" id="programTermsModal" onclick="handleTermsBackdropClick(event)">
+    <div class="terms-modal-card">
+      <h3 style="margin:0;">📜 Proqram Şərtləri</h3>
+      <div class="muted" style="font-size:12px; margin-top:4px;">ORBİTA platformasından istifadə qaydaları (10 şərt)</div>
+      <div class="terms-list-scroll" id="termsListContainer"></div>
+      <button class="btn" type="button" onclick="closeProgramTermsModal()">Bağla</button>
+    </div>
   </div>
 
   <!-- Hesabı Redaktə et paneli -->
@@ -917,6 +965,19 @@
   const VIDEO_UPLOAD_COST_WON = 10;
   const bridgeChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(BRIDGE_CHANNEL_NAME) : null;
 
+  const ORBITA_PROGRAM_TERMS = [
+    { title: "1. Hesab məsuliyyəti", text: "İstifadəçi öz hesab adı və PIN/şifrəsinin təhlükəsizliyinə görə şəxsən məsuliyyət daşıyır." },
+    { title: "2. Qanuni və təhlükəsiz məzmun", text: "Yüklənən videolarda qanuna zidd, zorakılıq, təhqir və ya müəllif hüquqlarını pozan məzmun olmamalıdır." },
+    { title: "3. Video yükləmə haqqı və bal", text: "Hər video yükləməsi 10 WON balansından çıxılır və qarşılığında +25 Orbita Balı verilir." },
+    { title: "4. İzləmə və bal qaydaları", text: "Videoların izlənməsi, bəyənilməsi və yorum yazılması bal qazandırır; süni və ya saxta üsullara icazə verilmir." },
+    { title: "5. Yorum və endirmə blokları", text: "Müəllif öz videosunda yorum yazılmasını və videonun endirilməsini bloklaya bilər; bu məhdudiyyətlərə əməl olunmalıdır." },
+    { title: "6. Balans və sinxronizasiya", text: "WON və Bal göstəriciləri tətbiqdə və bağlı BANK Orbita yaddaşında saxlanılır və sinxronlaşdırılır." },
+    { title: "7. Xərcləmə və paketlər", text: "Xərcləmə mərkəzində alınan paketlər və bonuslar təsdiqləndikdən sonra balans və səviyyəyə tətbiq olunur." },
+    { title: "8. Yerli yaddaş və ehtiyat", text: "Məlumatlar brauzerin yaddaşında saxlanılır; yaddaş təmizləndikdə ehtiyat fayldan bərpa edilə bilər." },
+    { title: "9. Hesabdan çıxış", text: "Hesabdan çıxıldıqda məlumatlar qorunur və istənilən vaxt eyni istifadəçi adı və PIN ilə yenidən daxil olmaq mümkündür." },
+    { title: "10. Hesabın silinməsi", text: "Hesabı SİL seçildikdə həmin hesaba aid yerli məlumatlar geri qaytarılmadan silinir." }
+  ];
+
   let deferredInstallPrompt = null;
   let currentUser = "";
   let lastBankSyncTs = 0;
@@ -935,6 +996,32 @@
   };
 
   const watchTimers = {};
+
+  (function renderProgramTermsList() {
+    const container = document.getElementById("termsListContainer");
+    if (!container) return;
+    container.innerHTML = ORBITA_PROGRAM_TERMS.map(item => `
+      <div class="term-row">
+        <strong>${escapeHtml(item.title)}</strong>
+        <span>${escapeHtml(item.text)}</span>
+      </div>
+    `).join("");
+  })();
+
+  function openProgramTermsModal() {
+    closeCornerMenu();
+    document.getElementById("programTermsModal").classList.add("open");
+  }
+
+  function closeProgramTermsModal() {
+    document.getElementById("programTermsModal").classList.remove("open");
+  }
+
+  function handleTermsBackdropClick(ev) {
+    if (ev && ev.target && ev.target.id === "programTermsModal") {
+      closeProgramTermsModal();
+    }
+  }
 
   function loadAccountsAuthMap() {
     try {
@@ -1909,4 +1996,4 @@
   });
 </script>
 </body>
-        </html>
+    </html>
