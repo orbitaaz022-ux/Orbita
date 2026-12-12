@@ -463,7 +463,6 @@
     .profile-header-card {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
       background: var(--card);
       border-radius: 18px;
@@ -632,14 +631,11 @@
     </div>
   </div>
 
-  <!-- Sağ üst küncdəki 2 düz xətə basanda açılan kiçik panel -->
+  <!-- Sağ üst küncdəki 2 düz xətə basanda açılan panel -->
   <div class="corner-menu-backdrop" id="cornerMenuBackdrop" onclick="closeCornerMenu()"></div>
   <div class="corner-menu-panel" id="cornerMenuPanel">
     <button class="corner-menu-item" type="button" onclick="openEditAccountModal()">
       ✏️ Hesabı Redaktə et
-    </button>
-    <button class="corner-menu-item" type="button" onclick="goProfileFromMenu()">
-      👤 Profilə keç
     </button>
     <div class="corner-menu-divider"></div>
     <button class="corner-menu-item" type="button" onclick="logoutAccount()">
@@ -666,8 +662,8 @@
       <label for="editAccountNameInput">Hesabın Adı</label>
       <input id="editAccountNameInput" type="text" placeholder="Yeni hesab adı" />
 
-      <label for="editAccountBioInput">Qısa Status / Bio (Əlavə)</label>
-      <input id="editAccountBioInput" type="text" placeholder="Məs: ORBİTA yaradıcısı" />
+      <label for="editAccountBioInput">Qısa Status / Bio</label>
+      <input id="editAccountBioInput" type="text" placeholder="Məs: ORBİTA istifadəçisi" />
 
       <label for="editAccountAvatarFile">Profil Şəklini Dəyiş</label>
       <input id="editAccountAvatarFile" type="file" accept="image/*" onchange="previewSelectedAvatar(event)" />
@@ -852,7 +848,6 @@
             <div class="muted" style="font-size:12px;" id="profBioText">ORBİTA istifadəçisi</div>
           </div>
         </div>
-        <button class="btn btn-sm" type="button" onclick="openEditAccountModal()">✏️ Redaktə</button>
       </div>
 
       <div class="bank-orbita-card">
@@ -876,7 +871,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">👤 Profil Məlumatları & İdarəetmə</h3>
+        <h3 style="margin-top:0;">👤 Profil Məlumatları</h3>
         <div class="shop-item">
           <div>
             <strong>İstifadəçi Adı</strong>
@@ -884,16 +879,12 @@
           </div>
           <span class="level-badge" id="profLevelBadge">Səviyyə 1</span>
         </div>
-        <div class="shop-item">
+        <div class="shop-item" style="margin-bottom:0;">
           <div>
             <strong>Yüklədiyim Videolar</strong>
             <div class="muted">Hesabınıza aid video sayı</div>
           </div>
           <strong style="color:#93c5fd;" id="profMyVideosCount">0</strong>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
-          <button class="btn btn-ghost" type="button" onclick="logoutAccount()">🚪 Hesabdan çıx</button>
-          <button class="btn btn-red" type="button" onclick="deleteCurrentAccount()">🗑️ Hesabı SİL</button>
         </div>
       </div>
     </div>
@@ -1106,12 +1097,6 @@
     if (backdrop) backdrop.classList.remove("open");
   }
 
-  function goProfileFromMenu() {
-    closeCornerMenu();
-    const profBtn = document.querySelector('.nav-btn[data-sec="sec-profile"]');
-    switchTab("sec-profile", profBtn);
-  }
-
   function renderAvatarElement(el, avatarUrl, name) {
     if (!el) return;
     const letter = (name || "O").trim().charAt(0).toUpperCase() || "O";
@@ -1231,7 +1216,6 @@
     const ok = confirm(`"${targetUser}" hesabı tamamilə SİLİNSİN? Bu hesaba aid bütün məlumatlar silinəcək.`);
     if (!ok) return;
 
-    // Hesaba aid bütün məlumatları sil
     localStorage.removeItem("orbita_social_state_" + targetUser);
     localStorage.removeItem("orbita_bank_sync_" + targetUser);
     if (localStorage.getItem("bank_orbita_user") === targetUser) {
@@ -1925,4 +1909,4 @@
   });
 </script>
 </body>
-  </html>
+        </html>
