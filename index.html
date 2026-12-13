@@ -587,37 +587,37 @@
       margin-bottom: 10px;
     }
 
-    /* Profil bölməsində ad və şəklin üstündə qırmızı, nazik, sağdan sola gedən reklam lenti */
-    .red-bank-ad-strip {
+    /* Profil kartının üstündə qırmızı, az enli, sağdan sola hərəkət edən reklam lenti */
+    .red-ad-ribbon {
       width: 100%;
-      height: 26px;
-      background: linear-gradient(90deg, #b91c1c, #dc2626, #991b1b);
-      border: 1px solid rgba(254, 202, 202, 0.45);
+      height: 28px;
+      background: linear-gradient(90deg, #b91c1c, #e63946, #dc2626);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 999px;
       overflow: hidden;
       display: flex;
       align-items: center;
       margin-bottom: 10px;
-      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.32);
+      box-shadow: 0 6px 16px rgba(230, 57, 70, 0.32);
       position: relative;
     }
-    .red-bank-ad-track {
-      display: inline-block;
+    .red-ad-track {
+      display: inline-flex;
+      align-items: center;
       white-space: nowrap;
+      will-change: transform;
+      animation: bankOrbitaScrollLeft 13s linear infinite;
+    }
+    .red-ad-text {
       color: #ffffff;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.25px;
-      padding-left: 100%;
-      animation: bankAdRightToLeft 14s linear infinite;
+      letter-spacing: 0.2px;
+      padding-right: 36px;
     }
-    @keyframes bankAdRightToLeft {
-      0% {
-        transform: translateX(0%);
-      }
-      100% {
-        transform: translateX(-100%);
-      }
+    @keyframes bankOrbitaScrollLeft {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
     }
 
     .profile-header-card {
@@ -1032,10 +1032,10 @@
 
     <!-- PROFİL BÖLMƏSİ -->
     <div class="section" id="sec-profile">
-      <!-- Profil adı və şəklinin üstündə qırmızı, nazik, sağdan sola gedən BANK ORBİTA reklam lenti -->
-      <div class="red-bank-ad-strip" aria-label="BANK ORBİTA Reklamı">
-        <div class="red-bank-ad-track">
-          BANK ORBİTA — WON balansını bir yerdə topla və hər əməliyyatda üstünlükləri qaçırma! Kartın həmişə əlinin altında, balansın isə daim nəzarətindədir.
+      <!-- Profil adı və şəklinin üstündə qırmızı, az enli, sağdan sola gedən BANK ORBİTA reklam lenti -->
+      <div class="red-ad-ribbon" aria-label="BANK ORBİTA reklamı">
+        <div class="red-ad-track">
+          <span class="red-ad-text">BANK ORBİTA ilə WON balansını bir toxunuşla idarə et və hər əməliyyatda üstünlük qazan. Sürətli, təhlükəsiz və daim yanında olan BANK ORBİTA indi səninlədir!</span>
         </div>
       </div>
 
@@ -2347,5 +2347,4 @@
   });
 </script>
 </body>
-          </html>
-
+  </html>
