@@ -837,19 +837,20 @@
 
   <div class="toast" id="toastBox"></div>
 
+  <!-- İlk dəfə daxil olanlar üçün bir dəfəlik qeydiyyat ekranı -->
   <div class="container" id="authScreen">
     <div class="card">
-      <h2 style="margin-top:0;">ORBİTA-ya Giriş</h2>
+      <h2 style="margin-top:0;">ORBİTA Hesab Qeydiyyatı</h2>
       <p class="muted">
-        Videolara baxaraq <strong>Bal</strong> topla, <strong>Yüklə</strong> bölməsindən video paylaş və hesabını idarə et.
+        İlk dəfə hesab yaradırsınız. Ad və kodunuzu <strong>bir dəfə</strong> təyin edin — bundan sonra tətbiqə girəndə birbaşa ana səhifələr açılacaq.
       </p>
       <label for="loginUser">İstifadəçi Adı</label>
-      <input id="loginUser" type="text" placeholder="ORBİTA" autocomplete="username" />
+      <input id="loginUser" type="text" placeholder="Hesab adınızı yazın" autocomplete="username" />
 
       <label for="loginPin">PIN / Şifrə</label>
-      <input id="loginPin" type="password" placeholder="1234" autocomplete="current-password" />
+      <input id="loginPin" type="password" placeholder="Kodunuzu təyin edin" autocomplete="new-password" />
 
-      <button class="btn" type="button" onclick="loginSocial()">Daxil ol və Başla</button>
+      <button class="btn" type="button" onclick="registerAndEnterOrbita()">Hesabı Yarat və Başla</button>
     </div>
   </div>
 
@@ -1072,6 +1073,7 @@
   const BRIDGE_CHANNEL_NAME = "orbita_won_bridge_v1";
   const SHARED_VIDEOS_KEY = "orbita_user_shorts_v1";
   const ACCOUNTS_AUTH_KEY = "orbita_accounts_auth_v1";
+  const REGISTERED_ACCOUNT_KEY = "orbita_registered_account_v1";
   const VIDEO_UPLOAD_COST_WON = 10;
   const bridgeChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(BRIDGE_CHANNEL_NAME) : null;
 
@@ -1084,7 +1086,7 @@
     { title: "6. Balans və sinxronizasiya", text: "WON və Bal göstəriciləri tətbiqdə və bağlı BANK Orbita yaddaşında saxlanılır və sinxronlaşdırılır." },
     { title: "7. Xərcləmə və paketlər", text: "Xərcləmə mərkəzində alınan paketlər və bonuslar təsdiqləndikdən sonra balans və səviyyəyə tətbiq olunur." },
     { title: "8. Yerli yaddaş və ehtiyat", text: "Məlumatlar brauzerin yaddaşında saxlanılır; yaddaş təmizləndikdə ehtiyat fayldan bərpa edilə bilər." },
-    { title: "9. Hesabdan çıxış", text: "Hesabdan çıxıldıqda məlumatlar qorunur və istənilən vaxt eyni istifadəçi adı və PIN ilə yenidən daxil olmaq mümkündür." },
+    { title: "9. Hesabdan çıxış", text: "Hesabdan çıxıldıqda məlumatlar qorunur və istənilən vaxt yenidən ad və kod yazmadan tətbiqə daxil olmaq mümkündür." },
     { title: "10. Hesabın silinməsi", text: "Hesabı SİL seçildikdə həmin hesaba aid yerli məlumatlar geri qaytarılmadan silinir." }
   ];
 
@@ -1276,6 +1278,42 @@
   function saveAccountsAuthMap(map) {
     try {
       localStorage.setItem(ACCOUNTS_AUTH_KEY, JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  function getSavedRegisteredAccount() {
+    try {
+      const raw = localStorage.getItem(REGISTERED_ACCOUNT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.username) return parsed;
+      }
+    } catch (e) {}
+
+    const legacyUser = (localStorage.getItem("bank_orbita_user") || "").trim();
+    if (legacyUser) {
+      const authMap = loadAccountsAuthMap();
+      const pin = authMap[legacyUser]?.pin || "1234";
+      const obj = { username: legacyUser, pin, registeredAt: Date.now() };
+      saveRegisteredAccount(obj);
+      return obj;
+    }
+
+    const authMap = loadAccountsAuthMap();
+    const names = Object.keys(authMap);
+    if (names.length > 0) {
+      const first = names[0];
+      const obj = { username: first, pin: authMap[first].pin || "1234", registeredAt: authMap[first].createdAt || Date.now() };
+      saveRegisteredAccount(obj);
+      return obj;
+    }
+
+    return null;
+  }
+
+  function saveRegisteredAccount(accountObj) {
+    try {
+      localStorage.setItem(REGISTERED_ACCOUNT_KEY, JSON.stringify(accountObj));
     } catch (e) {}
   }
 
@@ -1482,11 +1520,14 @@
 
     if (newName !== oldName) {
       const authMap = loadAccountsAuthMap();
+      const existingPin = authMap[oldName]?.pin || getSavedRegisteredAccount()?.pin || "1234";
       if (authMap[oldName]) {
         authMap[newName] = authMap[oldName];
         delete authMap[oldName];
-        saveAccountsAuthMap(authMap);
+      } else {
+        authMap[newName] = { pin: existingPin, createdAt: Date.now() };
       }
+      saveAccountsAuthMap(authMap);
 
       const oldStateKey = "orbita_social_state_" + oldName;
       const newStateKey = "orbita_social_state_" + newName;
@@ -1511,6 +1552,7 @@
 
       currentUser = newName;
       localStorage.setItem("bank_orbita_user", newName);
+      saveRegisteredAccount({ username: newName, pin: existingPin, registeredAt: Date.now() });
     } else {
       saveSocialState();
     }
@@ -1525,15 +1567,9 @@
     closeWatchHistoryModal();
     if (!currentUser) return;
     saveSocialState();
-    currentUser = "";
-    localStorage.removeItem("bank_orbita_user");
-    document.getElementById("loginPin").value = "";
-    document.getElementById("mainScreen").style.display = "none";
-    document.getElementById("bottomNav").style.display = "none";
-    document.getElementById("topWallet").style.display = "none";
-    document.getElementById("twoLinesMenuBtn").style.display = "none";
-    document.getElementById("authScreen").style.display = "block";
-    showToast("🚪 Hesabdan çıxıldı. Eyni ad və kodla yenidən daxil ola bilərsən.");
+    const feedBtn = document.querySelector('.nav-btn[data-sec="sec-feed"]');
+    switchTab("sec-feed", feedBtn);
+    showToast("🚪 Sessiya yeniləndi. Hesabınız yaddaşda saxlanıldığı üçün yenidən kod istənilmir.");
   }
 
   function deleteCurrentAccount() {
@@ -1546,6 +1582,7 @@
 
     localStorage.removeItem("orbita_social_state_" + targetUser);
     localStorage.removeItem("orbita_bank_sync_" + targetUser);
+    localStorage.removeItem(REGISTERED_ACCOUNT_KEY);
     if (localStorage.getItem("bank_orbita_user") === targetUser) {
       localStorage.removeItem("bank_orbita_user");
     }
@@ -1579,7 +1616,7 @@
     document.getElementById("topWallet").style.display = "none";
     document.getElementById("twoLinesMenuBtn").style.display = "none";
     document.getElementById("authScreen").style.display = "block";
-    showToast(`🗑️ "${targetUser}" hesabı və ona aid məlumatlar silindi.`);
+    showToast(`🗑️ "${targetUser}" hesabı silindi. Yeni hesab yarada bilərsiniz.`);
   }
 
   function formatCardNumber(name) {
@@ -1666,29 +1703,9 @@
     return false;
   }
 
-  function loginSocial() {
-    clearAlert();
-    closeCornerMenu();
-    const u = document.getElementById("loginUser").value.trim();
-    const p = document.getElementById("loginPin").value.trim();
-    if (!u || !p) {
-      showToast("İstifadəçi adı və PIN daxil edin!");
-      return;
-    }
-
-    const authMap = loadAccountsAuthMap();
-    if (authMap[u]) {
-      if (authMap[u].pin !== p) {
-        showAlert("Bu hesab üçün PIN / şifrə səhvdir!");
-        return;
-      }
-    } else {
-      authMap[u] = { pin: p, createdAt: Date.now() };
-      saveAccountsAuthMap(authMap);
-    }
-
-    currentUser = u;
-    localStorage.setItem("bank_orbita_user", u);
+  function enterMainOrbitaApp(username, showWelcomeToast = false) {
+    currentUser = username;
+    localStorage.setItem("bank_orbita_user", username);
     loadSocialState();
     const synced = syncWonFromBankStorage();
 
@@ -1701,10 +1718,48 @@
     renderAll();
     if (synced) {
       showToast(`🏦 BANK Orbita WON balansı sinxronlaşdırıldı: ${Number(socialState.won).toFixed(2)} WON`);
-    } else {
-      showToast(`Xoş gəldin, ${u}!`);
+    } else if (showWelcomeToast) {
+      showToast(`✅ Hesabınız yaradıldı, ${username}!`);
     }
   }
+
+  function registerAndEnterOrbita() {
+    clearAlert();
+    closeCornerMenu();
+    const u = document.getElementById("loginUser").value.trim();
+    const p = document.getElementById("loginPin").value.trim();
+    if (!u || !p) {
+      showToast("İstifadəçi adı və kod daxil edin!");
+      return;
+    }
+
+    const authMap = loadAccountsAuthMap();
+    if (!authMap[u]) {
+      authMap[u] = { pin: p, createdAt: Date.now() };
+      saveAccountsAuthMap(authMap);
+    }
+
+    saveRegisteredAccount({
+      username: u,
+      pin: p,
+      registeredAt: Date.now()
+    });
+
+    enterMainOrbitaApp(u, true);
+  }
+
+  (function autoBootRegisteredAccount() {
+    const savedAcc = getSavedRegisteredAccount();
+    if (savedAcc && savedAcc.username) {
+      enterMainOrbitaApp(savedAcc.username, false);
+    } else {
+      document.getElementById("authScreen").style.display = "block";
+      document.getElementById("mainScreen").style.display = "none";
+      document.getElementById("bottomNav").style.display = "none";
+      document.getElementById("topWallet").style.display = "none";
+      document.getElementById("twoLinesMenuBtn").style.display = "none";
+    }
+  })();
 
   function switchTab(secId, btn) {
     clearAlert();
@@ -2213,8 +2268,13 @@
         if (parsed.socialState && typeof parsed.socialState === "object") {
           socialState = { ...socialState, ...parsed.socialState };
         }
-        saveSocialState();
-        renderAll();
+        if (parsed.user) {
+          saveRegisteredAccount({ username: parsed.user, pin: "1234", registeredAt: Date.now() });
+          enterMainOrbitaApp(parsed.user, false);
+        } else {
+          saveSocialState();
+          renderAll();
+        }
         showToast("✅ Yaddaş uğurla bərpa olundu!");
       } catch (e) {
         showAlert("Fayl oxuna bilmədi!");
