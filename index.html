@@ -587,6 +587,35 @@
       margin-bottom: 10px;
     }
 
+    /* Profil üstündə qırmızı, uzun-enli, soldan sağa gedən reklam lenti */
+    .red-ad-ribbon {
+      width: 100%;
+      height: 28px;
+      background: linear-gradient(90deg, #b91c1c, #dc2626, #ef4444);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      position: relative;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+    }
+    .red-ad-marquee-text {
+      white-space: nowrap;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      padding: 0 12px;
+      display: inline-block;
+      animation: moveLeftToRight 11s linear infinite;
+    }
+    @keyframes moveLeftToRight {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100vw); }
+    }
+
     .profile-header-card {
       display: flex;
       align-items: center;
@@ -999,6 +1028,12 @@
 
     <!-- PROFİL BÖLMƏSİ -->
     <div class="section" id="sec-profile">
+      <div class="red-ad-ribbon" aria-label="BANK ORBİTA Reklamı">
+        <span class="red-ad-marquee-text">
+          BANK ORBİTA ilə WON balansınızı saniyələr içində idarə edin. Sürətli köçürmələr və əlavə bonuslarla hər əməliyyatda daha çox qazanın!
+        </span>
+      </div>
+
       <div class="profile-header-card">
         <div class="profile-identity">
           <div class="avatar-circle" id="profAvatarCircle">O</div>
